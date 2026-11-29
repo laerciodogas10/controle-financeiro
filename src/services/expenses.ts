@@ -6,6 +6,7 @@ import {
   orderBy,
   getDocs,
   Timestamp,
+  onSnapshot,
 } from 'firebase/firestore'
 import { db, EXPENSES_COLLECTION } from '../firebase'
 import type { Expense, ExpenseCategory } from '../types'
@@ -71,4 +72,26 @@ export async function getTodayExpenses(): Promise<Expense[]> {
 export async function deleteExpense(id: string) {
   const { doc, deleteDoc } = await import('firebase/firestore')
   await deleteDoc(doc(db, EXPENSES_COLLECTION, id))
+}
+
+/**
+ * Escuta a coleção de despesas em tempo real. Qualquer registro feito por fora
+ * do app (Claude/MCP, bot do WhatsApp, outro aparelho) dispara o callback.
+ * Retorna a função de unsubscribe.
+ */
+export function subscribeExpenses(
+  callback: (items: Expense[]) => void,
+  onError?: (err: unknown) => void
+) {
+  return onSnapshot(
+    collection(db, EXPENSES_COLLECTION),
+    (snap) => {
+      const items: Expense[] = snap.docs.map((d) => ({ id: d.id, ...(d.data() as Expense) }))
+      callback(items)
+    },
+    (err) => {
+      console.error('Erro no listener de despesas:', err)
+      onError?.(err)
+    }
+  )
 }

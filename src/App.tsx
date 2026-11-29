@@ -3,8 +3,8 @@ import { onAuthStateChanged, signOut, type User } from 'firebase/auth'
 import { auth } from './firebase'
 import { Login } from './components/Login'
 import { subscribeDailyProfit } from './services/sales'
-import { getAllExpenses, deleteExpense } from './services/expenses'
-import { getAllRevenues, deleteRevenue, syncDailyRevenue } from './services/revenues'
+import { getAllExpenses, deleteExpense, subscribeExpenses } from './services/expenses'
+import { getAllRevenues, deleteRevenue, syncDailyRevenue, subscribeRevenues } from './services/revenues'
 import { TransactionModal } from './components/TransactionModal'
 import { SettingsModal } from './components/SettingsModal'
 import { ChartsPage } from './components/ChartsPage'
@@ -100,56 +100,91 @@ export default function App() {
     return unsubscribe
   }, [])
 
+  const applyData = useCallback((exps: Expense[], revs: Revenue[]) => {
+    const items: TransactionItem[] = []
+
+    revs.forEach((r) => {
+      items.push({
+        id: r.id || 'rev_' + Math.random(),
+        tipo: 'receita',
+        categoria: r.categoria,
+        valor: r.valor,
+        descricao: r.descricao,
+        createdAt: r.createdAt,
+      })
+    })
+
+    exps.forEach((e) => {
+      items.push({
+        id: e.id || 'exp_' + Math.random(),
+        tipo: 'despesa',
+        categoria: e.categoria,
+        valor: e.valor,
+        descricao: e.descricao,
+        createdAt: e.createdAt,
+      })
+    })
+
+    items.sort((a, b) => getDateMs(b.createdAt) - getDateMs(a.createdAt))
+
+    setTransactions(items)
+    setTotalReceitas(revs.reduce((sum, revenue) => sum + (revenue.valor || 0), 0))
+    setTotalDespesas(exps.reduce((s, e) => s + (e.valor || 0), 0))
+  }, [])
+
+  // Recarga manual (botão 🔄 / "Tentar novamente"). Não mostra a tela de
+  // "Carregando" se já houver dados, para não piscar.
+  const [refreshing, setRefreshing] = useState(false)
   const load = useCallback(async () => {
-    setLoading(true)
+    setRefreshing(true)
     setErrorMsg(null)
     try {
       const [exps, revs] = await Promise.all([getAllExpenses(), getAllRevenues()])
-
-      const items: TransactionItem[] = []
-
-      revs.forEach((r) => {
-        items.push({
-          id: r.id || 'rev_' + Math.random(),
-          tipo: 'receita',
-          categoria: r.categoria,
-          valor: r.valor,
-          descricao: r.descricao,
-          createdAt: r.createdAt,
-        })
-      })
-
-      exps.forEach((e) => {
-        items.push({
-          id: e.id || 'exp_' + Math.random(),
-          tipo: 'despesa',
-          categoria: e.categoria,
-          valor: e.valor,
-          descricao: e.descricao,
-          createdAt: e.createdAt,
-        })
-      })
-
-      items.sort((a, b) => {
-        return getDateMs(b.createdAt) - getDateMs(a.createdAt)
-      })
-
-      setTransactions(items)
-
-      const totRec = revs.reduce((sum, revenue) => sum + (revenue.valor || 0), 0)
-      const totDesp = exps.reduce((s, e) => s + e.valor, 0)
-      setTotalReceitas(totRec)
-      setTotalDespesas(totDesp)
+      applyData(exps, revs)
     } catch (err) {
       console.error("Erro ao carregar dados:", err)
       setErrorMsg("Ocorreu um erro ao carregar os dados do Firebase.")
     } finally {
       setLoading(false)
+      setRefreshing(false)
     }
-  }, [])
+  }, [applyData])
 
+  // Tempo real: escuta despesas e receitas no Firestore. Assim, o que for
+  // registrado pelo Claude, pelo bot do WhatsApp ou por outro aparelho
+  // aparece na hora, sem precisar fechar e abrir o app.
   useEffect(() => {
-    if (user) load()
+    if (!user) return
+    let exps: Expense[] | null = null
+    let revs: Revenue[] | null = null
+    const update = () => {
+      if (exps && revs) {
+        applyData(exps, revs)
+        setLoading(false)
+        setErrorMsg(null)
+      }
+    }
+    const onError = () => {
+      setErrorMsg("Ocorreu um erro ao carregar os dados do Firebase.")
+      setLoading(false)
+    }
+    const unsubExp = subscribeExpenses((items) => { exps = items; update() }, onError)
+    const unsubRev = subscribeRevenues((items) => { revs = items; update() }, onError)
+    return () => {
+      unsubExp()
+      unsubRev()
+    }
+  }, [user, applyData])
+
+  // Ao voltar para o app (PWA em segundo plano), força uma recarga para
+  // garantir que nada ficou para trás caso a conexão tenha caído.
+  useEffect(() => {
+    if (!user) return
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') load()
+    }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => document.removeEventListener('visibilitychange', onVisible)
   }, [user, load])
 
   useEffect(() => {
@@ -157,10 +192,9 @@ export default function App() {
     const unsubscribe = subscribeDailyProfit(async (profit) => {
       setLucro(profit.lucro)
       await syncDailyRevenue(profit.lucro, profit.qtdVendas)
-      load()
     })
     return () => unsubscribe()
-  }, [user, load])
+  }, [user])
 
   const handleDeleteTransaction = async (item: TransactionItem) => {
     try {
@@ -260,6 +294,18 @@ export default function App() {
           >
             <span>{capitalizedMonth} {selectedYear !== new Date().getFullYear() ? selectedYear : ''}</span>
             <span style={{ fontSize: 10 }}>▼</span>
+          </button>
+
+          <button
+            type="button"
+            className="logout-btn"
+            title="Atualizar"
+            aria-label="Atualizar"
+            onClick={() => load()}
+            disabled={refreshing}
+            style={{ opacity: refreshing ? 0.5 : 1 }}
+          >
+            <span className={refreshing ? 'spin' : ''} style={{ display: 'inline-block' }}>🔄</span>
           </button>
 
           <button className="logout-btn" title="Sair" onClick={() => signOut(auth)}>
