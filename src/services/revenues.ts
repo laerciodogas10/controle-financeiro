@@ -5,6 +5,7 @@ import {
   doc,
   setDoc,
   Timestamp,
+  onSnapshot,
 } from 'firebase/firestore'
 import { db, REVENUES_COLLECTION } from '../firebase'
 import type { Revenue } from '../types'
@@ -78,4 +79,26 @@ export async function getAllRevenues(): Promise<Revenue[]> {
 export async function deleteRevenue(id: string) {
   const { doc, deleteDoc } = await import('firebase/firestore')
   await deleteDoc(doc(db, REVENUES_COLLECTION, id))
+}
+
+/**
+ * Escuta a coleção de receitas em tempo real. Qualquer registro feito por fora
+ * do app (Claude/MCP, bot do WhatsApp, outro aparelho) dispara o callback.
+ * Retorna a função de unsubscribe.
+ */
+export function subscribeRevenues(
+  callback: (items: Revenue[]) => void,
+  onError?: (err: unknown) => void
+) {
+  return onSnapshot(
+    collection(db, REVENUES_COLLECTION),
+    (snap) => {
+      const items: Revenue[] = snap.docs.map((d) => ({ id: d.id, ...(d.data() as Revenue) }))
+      callback(items)
+    },
+    (err) => {
+      console.error('Erro no listener de receitas:', err)
+      onError?.(err)
+    }
+  )
 }
