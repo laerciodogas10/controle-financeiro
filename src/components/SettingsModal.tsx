@@ -95,7 +95,7 @@ export function SettingsModal({
       <div className="dark-modal-container" onClick={(e) => e.stopPropagation()}>
         {/* Header */}
         <div className="dark-modal-topbar">
-          <h3 style={{ color: 'white', fontSize: 18, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 6 }}>
+          <h3 style={{ color: 'var(--color-ink)', fontSize: 18, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 6 }}>
             ⚙️ Definições
           </h3>
           <button className="dark-cancel-link" onClick={onClose}>
@@ -104,12 +104,12 @@ export function SettingsModal({
         </div>
 
         {/* Tabs */}
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, background: '#18181b', padding: 4, borderRadius: 14, border: '1px solid #27272a' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, background: 'var(--color-surface-muted)', padding: 4, borderRadius: 14, border: '1px solid var(--color-border)' }}>
           <button
             type="button"
             style={{
-              background: activeTab === 'saldo' ? '#27272a' : 'transparent',
-              color: activeTab === 'saldo' ? '#ffffff' : '#a1a1aa',
+              background: activeTab === 'saldo' ? 'var(--color-surface)' : 'transparent',
+              color: activeTab === 'saldo' ? 'var(--color-ink)' : 'var(--color-muted)',
               border: 'none',
               padding: '8px 12px',
               borderRadius: 10,
@@ -125,8 +125,8 @@ export function SettingsModal({
           <button
             type="button"
             style={{
-              background: activeTab === 'categorias' ? '#27272a' : 'transparent',
-              color: activeTab === 'categorias' ? '#ffffff' : '#a1a1aa',
+              background: activeTab === 'categorias' ? 'var(--color-surface)' : 'transparent',
+              color: activeTab === 'categorias' ? 'var(--color-ink)' : 'var(--color-muted)',
               border: 'none',
               padding: '8px 12px',
               borderRadius: 10,
@@ -145,9 +145,9 @@ export function SettingsModal({
         {activeTab === 'saldo' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14, padding: '4px 0' }}>
             {/* Zerar Saldo */}
-            <div style={{ background: '#18181b', padding: 16, borderRadius: 16, border: '1px solid #27272a', display: 'flex', flexDirection: 'column', gap: 8 }}>
-              <span style={{ color: '#ffffff', fontWeight: 700, fontSize: 14 }}>🔴 Zerar Saldo</span>
-              <p style={{ color: '#a1a1aa', fontSize: 13, margin: 0 }}>
+            <div style={{ background: 'var(--color-surface-muted)', padding: 16, borderRadius: 16, border: '1px solid var(--color-border)', display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <span style={{ color: 'var(--color-ink)', fontWeight: 700, fontSize: 14 }}>🔴 Zerar Saldo</span>
+              <p style={{ color: 'var(--color-muted)', fontSize: 13, margin: 0 }}>
                 Redefinir o saldo exibido no painel para <strong>R$ 0,00</strong>.
               </p>
               <button
@@ -161,9 +161,9 @@ export function SettingsModal({
             </div>
 
             {/* Ajustar Saldo */}
-            <form onSubmit={handleCustomSet} style={{ background: '#18181b', padding: 16, borderRadius: 16, border: '1px solid #27272a', display: 'flex', flexDirection: 'column', gap: 10 }}>
-              <span style={{ color: '#ffffff', fontWeight: 700, fontSize: 14 }}>✏️ Definir Saldo Atual</span>
-              <p style={{ color: '#a1a1aa', fontSize: 13, margin: 0 }}>
+            <form onSubmit={handleCustomSet} style={{ background: 'var(--color-surface-muted)', padding: 16, borderRadius: 16, border: '1px solid var(--color-border)', display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <span style={{ color: 'var(--color-ink)', fontWeight: 700, fontSize: 14 }}>✏️ Definir Saldo Atual</span>
+              <p style={{ color: 'var(--color-muted)', fontSize: 13, margin: 0 }}>
                 Digite o valor que deseja definir como saldo:
               </p>
 
@@ -171,7 +171,7 @@ export function SettingsModal({
                 type="text"
                 inputMode="decimal"
                 className="dark-text-input"
-                style={{ background: '#27272a', padding: 12, borderRadius: 12, fontSize: 15 }}
+                style={{ background: 'var(--color-surface)', padding: 12, borderRadius: 12, fontSize: 15 }}
                 placeholder="Ex: 1500"
                 value={novoSaldoStr}
                 onChange={(e) => setNovoSaldoStr(e.target.value)}
@@ -193,21 +193,21 @@ export function SettingsModal({
         {activeTab === 'categorias' && (
           <div>
             {editingId ? (
-              <div className="dark-form-body" style={{ padding: 14, background: '#18181b', borderRadius: 16 }}>
-                <h4 style={{ color: '#e4e4e7', fontSize: 14, marginBottom: 10 }}>
+              <div className="dark-form-body" style={{ padding: 14, background: 'var(--color-surface-muted)', borderRadius: 16 }}>
+                <h4 style={{ color: 'var(--color-ink)', fontSize: 14, marginBottom: 10 }}>
                   {editingId === 'NEW_CAT' ? 'Nova Categoria' : 'Editar Categoria'}
                 </h4>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                  <label style={{ fontSize: 12, color: '#a1a1aa' }}>Emoji:</label>
+                  <label style={{ fontSize: 12, color: 'var(--color-muted)' }}>Emoji:</label>
                   <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                    <span style={{ fontSize: 24, padding: '4px 10px', background: '#27272a', borderRadius: 12 }}>
+                    <span style={{ fontSize: 24, padding: '4px 10px', background: 'var(--color-surface)', borderRadius: 12 }}>
                       {editEmoji}
                     </span>
                     <input
                       type="text"
                       className="dark-text-input"
-                      style={{ width: 60, textAlign: 'center', background: '#27272a', padding: 8, borderRadius: 10 }}
+                      style={{ width: 60, textAlign: 'center', background: 'var(--color-surface)', padding: 8, borderRadius: 10 }}
                       value={editEmoji}
                       onChange={(e) => setEditEmoji(e.target.value)}
                       maxLength={2}
@@ -219,7 +219,7 @@ export function SettingsModal({
                       <button
                         key={em}
                         type="button"
-                        style={{ background: '#27272a', border: 'none', fontSize: 18, padding: '4px 8px', borderRadius: 8, cursor: 'pointer' }}
+                        style={{ background: 'var(--color-surface)', border: 'none', fontSize: 18, padding: '4px 8px', borderRadius: 8, cursor: 'pointer' }}
                         onClick={() => setEditEmoji(em)}
                       >
                         {em}
@@ -229,11 +229,11 @@ export function SettingsModal({
                 </div>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 10 }}>
-                  <label style={{ fontSize: 12, color: '#a1a1aa' }}>Nome da Categoria:</label>
+                  <label style={{ fontSize: 12, color: 'var(--color-muted)' }}>Nome da Categoria:</label>
                   <input
                     type="text"
                     className="dark-text-input"
-                    style={{ background: '#27272a', padding: 10, borderRadius: 10 }}
+                    style={{ background: 'var(--color-surface)', padding: 10, borderRadius: 10 }}
                     placeholder="Ex: Alimentação..."
                     value={editLabel}
                     onChange={(e) => setEditLabel(e.target.value)}
@@ -271,13 +271,13 @@ export function SettingsModal({
                     >
                       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                         <span style={{ fontSize: 20 }}>{c.emoji}</span>
-                        <span style={{ color: '#f4f4f5', fontWeight: 600, fontSize: 14 }}>{c.label}</span>
+                        <span style={{ color: 'var(--color-ink)', fontWeight: 600, fontSize: 14 }}>{c.label}</span>
                       </div>
 
                       <div style={{ display: 'flex', gap: 6 }}>
                         <button
                           type="button"
-                          style={{ background: '#27272a', border: 'none', color: '#e4e4e7', padding: '6px 10px', borderRadius: 10, cursor: 'pointer', fontSize: 12, fontWeight: 600 }}
+                          style={{ background: 'var(--color-surface)', border: 'none', color: 'var(--color-ink)', padding: '6px 10px', borderRadius: 10, cursor: 'pointer', fontSize: 12, fontWeight: 600 }}
                           onClick={() => handleStartEdit(c)}
                         >
                           Editar
@@ -285,7 +285,7 @@ export function SettingsModal({
                         {categories.length > 1 && (
                           <button
                             type="button"
-                            style={{ background: 'rgba(239, 68, 68, 0.2)', border: 'none', color: '#f87171', padding: '6px 10px', borderRadius: 10, cursor: 'pointer', fontSize: 12 }}
+                            style={{ background: 'var(--color-danger-soft)', border: 'none', color: 'var(--color-danger-text)', padding: '6px 10px', borderRadius: 10, cursor: 'pointer', fontSize: 12 }}
                             onClick={() => handleDeleteCategory(c.id)}
                           >
                             Excluir

@@ -212,7 +212,7 @@ export function TransactionModal({ isOpen, defaultType = 'despesa', onClose, onA
             <div className="dark-input-row category-row" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: 6 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                 <span className="row-icon">🏷️</span>
-                <span style={{ fontSize: 13, color: '#a1a1aa', fontWeight: 600 }}>
+                <span style={{ fontSize: 13, color: 'var(--color-muted)', fontWeight: 600 }}>
                   {isDespesa ? 'Categoria da Despesa' : 'Categoria da Receita'}
                 </span>
               </div>
@@ -288,7 +288,7 @@ export function TransactionModal({ isOpen, defaultType = 'despesa', onClose, onA
           {/* Ações Inferiores */}
           <div className="dark-modal-actions">
             {saveError && (
-              <p style={{ color: '#f87171', fontSize: 12, margin: 0, textAlign: 'center' }}>
+              <p style={{ color: 'var(--color-danger-text)', fontSize: 12, margin: 0, textAlign: 'center' }}>
                 {saveError}
               </p>
             )}

@@ -51,17 +51,17 @@ function getCategoryMeta(catId: string, tipo: 'despesa' | 'receita') {
 }
 
 const PALETTE = [
-  '#ef4444', // Red
-  '#f97316', // Orange
-  '#f59e0b', // Amber
-  '#10b981', // Emerald
-  '#06b6d4', // Cyan
-  '#6366f1', // Indigo
-  '#a855f7', // Purple
-  '#ec4899', // Pink
-  '#14b8a6', // Teal
-  '#84cc16', // Lime
-  '#3b82f6', // Blue
+  '#5FC11A', // Primary green
+  '#4F7AAA', // Blue
+  '#3A5026', // Forest
+  '#F2A93B', // Amber
+  '#FD2C22', // Danger red
+  '#9BCF6B', // Light green
+  '#7FA3CC', // Light blue
+  '#8A6FB3', // Purple
+  '#2E8F83', // Teal
+  '#C97B4A', // Clay
+  '#A3AE9F', // Neutral
 ]
 
 export function ChartsPage({ transactions }: ChartsPageProps) {
@@ -176,7 +176,7 @@ export function ChartsPage({ transactions }: ChartsPageProps) {
       {
         data: categoryData.values,
         backgroundColor: categoryData.colors,
-        borderColor: '#18181b',
+        borderColor: '#FFFFFF',
         borderWidth: 2,
         hoverOffset: 6,
       },
@@ -192,10 +192,10 @@ export function ChartsPage({ transactions }: ChartsPageProps) {
         display: false,
       },
       tooltip: {
-        backgroundColor: '#1f1f23',
-        titleColor: '#ffffff',
-        bodyColor: '#e4e4e7',
-        borderColor: '#3f3f46',
+        backgroundColor: '#040503',
+        titleColor: '#FFFFFF',
+        bodyColor: '#E7EBE5',
+        borderColor: '#040503',
         borderWidth: 1,
         padding: 10,
         cornerRadius: 8,
@@ -232,10 +232,10 @@ export function ChartsPage({ transactions }: ChartsPageProps) {
         display: false,
       },
       tooltip: {
-        backgroundColor: '#1f1f23',
-        titleColor: '#ffffff',
-        bodyColor: '#e4e4e7',
-        borderColor: '#3f3f46',
+        backgroundColor: '#040503',
+        titleColor: '#FFFFFF',
+        bodyColor: '#E7EBE5',
+        borderColor: '#040503',
         borderWidth: 1,
         padding: 10,
         cornerRadius: 8,
@@ -250,21 +250,21 @@ export function ChartsPage({ transactions }: ChartsPageProps) {
           display: false,
         },
         ticks: {
-          color: '#a1a1aa',
+          color: '#687169',
           font: {
-            family: "'Plus Jakarta Sans', sans-serif",
+            family: "Inter, system-ui, sans-serif",
             size: 11,
           },
         },
       },
       y: {
         grid: {
-          color: 'rgba(255, 255, 255, 0.06)',
+          color: '#EEF1EC',
         },
         ticks: {
-          color: '#a1a1aa',
+          color: '#687169',
           font: {
-            family: "'Plus Jakarta Sans', sans-serif",
+            family: "Inter, system-ui, sans-serif",
             size: 11,
           },
           callback: (val: any) => 'R$ ' + val,
@@ -317,13 +317,13 @@ export function ChartsPage({ transactions }: ChartsPageProps) {
       {
         label: 'Receitas',
         data: dailyData.receitas,
-        backgroundColor: '#10b981',
+        backgroundColor: '#5FC11A',
         borderRadius: 4,
       },
       {
         label: 'Despesas',
         data: dailyData.despesas,
-        backgroundColor: '#ef4444',
+        backgroundColor: '#FD2C22',
         borderRadius: 4,
       },
     ],
@@ -337,19 +337,19 @@ export function ChartsPage({ transactions }: ChartsPageProps) {
         display: true,
         position: 'top' as const,
         labels: {
-          color: '#e4e4e7',
+          color: '#040503',
           boxWidth: 12,
           font: {
-            family: "'Plus Jakarta Sans', sans-serif",
+            family: "Inter, system-ui, sans-serif",
             size: 12,
           },
         },
       },
       tooltip: {
-        backgroundColor: '#1f1f23',
-        titleColor: '#ffffff',
-        bodyColor: '#e4e4e7',
-        borderColor: '#3f3f46',
+        backgroundColor: '#040503',
+        titleColor: '#FFFFFF',
+        bodyColor: '#E7EBE5',
+        borderColor: '#040503',
         borderWidth: 1,
         padding: 10,
         cornerRadius: 8,
@@ -364,21 +364,21 @@ export function ChartsPage({ transactions }: ChartsPageProps) {
           display: false,
         },
         ticks: {
-          color: '#a1a1aa',
+          color: '#687169',
           font: {
-            family: "'Plus Jakarta Sans', sans-serif",
+            family: "Inter, system-ui, sans-serif",
             size: 11,
           },
         },
       },
       y: {
         grid: {
-          color: 'rgba(255, 255, 255, 0.06)',
+          color: '#EEF1EC',
         },
         ticks: {
-          color: '#a1a1aa',
+          color: '#687169',
           font: {
-            family: "'Plus Jakarta Sans', sans-serif",
+            family: "Inter, system-ui, sans-serif",
             size: 11,
           },
           callback: (val: any) => 'R$ ' + val,

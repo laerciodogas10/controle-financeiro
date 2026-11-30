@@ -11,8 +11,8 @@ export default defineConfig({
         name: 'Controle Financeiro',
         short_name: 'Controle Financeiro',
         description: 'Controle de despesas e lucro',
-        theme_color: '#0f766e',
-        background_color: '#ffffff',
+        theme_color: '#F1FCE5',
+        background_color: '#F1FCE5',
         display: 'standalone',
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },

@@ -316,13 +316,13 @@ export default function App() {
 
       <main className="main-content">
         {loading ? (
-          <div style={{ textAlign: 'center', padding: '40px 0', color: '#a1a1aa' }}>
+          <div style={{ textAlign: 'center', padding: '40px 0', color: 'var(--color-muted)' }}>
             <p>Carregando finanças...</p>
           </div>
         ) : errorMsg ? (
-          <div style={{ padding: 16, background: 'rgba(239, 68, 68, 0.15)', color: '#f87171', borderRadius: 16, margin: '16px 0', textAlign: 'center', border: '1px solid rgba(239, 68, 68, 0.3)' }}>
+          <div style={{ padding: 16, background: 'var(--color-danger-soft)', color: 'var(--color-danger-text)', borderRadius: 16, margin: '16px 0', textAlign: 'center', border: '1px solid var(--color-danger-border)' }}>
             <p>{errorMsg}</p>
-            <button onClick={load} style={{ marginTop: 8, padding: '8px 16px', background: '#ef4444', color: 'white', border: 'none', borderRadius: 8, cursor: 'pointer' }}>
+            <button onClick={load} style={{ marginTop: 8, padding: '8px 16px', background: 'var(--color-danger)', color: '#fff', border: 'none', borderRadius: 8, cursor: 'pointer' }}>
               Tentar novamente
             </button>
           </div>
@@ -362,13 +362,13 @@ export default function App() {
               </div>
 
               {/* Resumo do dia selecionado, com navegação < Dia > */}
-              <div style={{ marginTop: 16, paddingTop: 16, borderTop: '1px solid rgba(255,255,255,0.08)' }}>
+              <div style={{ marginTop: 16, paddingTop: 16, borderTop: '1px solid var(--color-border)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 16, marginBottom: 10 }}>
                   <button
                     type="button"
                     onClick={goToPreviousDay}
                     aria-label="Dia anterior"
-                    style={{ background: 'none', border: 'none', color: '#a1a1aa', fontSize: 18, cursor: 'pointer', padding: 4 }}
+                    style={{ background: 'none', border: 'none', color: 'var(--color-muted)', fontSize: 18, cursor: 'pointer', padding: 4 }}
                   >
                     ‹
                   </button>
@@ -378,7 +378,7 @@ export default function App() {
                     onClick={goToNextDay}
                     disabled={isFutureDay}
                     aria-label="Próximo dia"
-                    style={{ background: 'none', border: 'none', color: isFutureDay ? '#3f3f46' : '#a1a1aa', fontSize: 18, cursor: isFutureDay ? 'default' : 'pointer', padding: 4 }}
+                    style={{ background: 'none', border: 'none', color: isFutureDay ? 'var(--color-disabled)' : 'var(--color-muted)', fontSize: 18, cursor: isFutureDay ? 'default' : 'pointer', padding: 4 }}
                   >
                     ›
                   </button>
@@ -439,7 +439,7 @@ export default function App() {
               {filteredTransactions.length === 0 ? (
                 <div className="empty-state">
                   <p>Nenhum lançamento em {capitalizedMonth}{selectedYear !== new Date().getFullYear() ? ` de ${selectedYear}` : ''}.</p>
-                  <span style={{ fontSize: 12, color: '#71717a', display: 'block', marginTop: 4 }}>
+                  <span style={{ fontSize: 12, color: 'var(--color-muted)', display: 'block', marginTop: 4 }}>
                     {transactions.length > 0 ? 'Selecione outro mês para ver lançamentos.' : 'Use os botões acima para registrar.'}
                   </span>
                 </div>
@@ -461,7 +461,7 @@ export default function App() {
                       return (
                         <div key={t.id}>
                           {showSeparator && (
-                            <div style={{ fontSize: 12, fontWeight: 700, color: '#a1a1aa', textTransform: 'uppercase', padding: '12px 4px 6px', borderBottom: '1px solid rgba(255,255,255,0.08)', marginBottom: 8 }}>
+                            <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--color-muted)', textTransform: 'uppercase', padding: '12px 4px 6px', borderBottom: '1px solid var(--color-border)', marginBottom: 8 }}>
                               {getDayLabel(itemDate)}
                             </div>
                           )}
@@ -474,7 +474,7 @@ export default function App() {
                                 <div className="tx-title" style={{ textTransform: 'capitalize' }}>
                                   {catMeta.label}
                                   {isAuto && (
-                                    <span style={{ fontSize: 10, color: '#a1a1aa', marginLeft: 6, fontWeight: 400 }}>
+                                    <span style={{ fontSize: 10, color: 'var(--color-muted)', marginLeft: 6, fontWeight: 400 }}>
                                       (auto)
                                     </span>
                                   )}
@@ -483,7 +483,7 @@ export default function App() {
                                   <div className="tx-sub">{t.descricao}</div>
                                 )}
                                 {formattedDateStr && (
-                                  <div className="tx-sub" style={{ fontSize: 11, color: '#71717a' }}>{formattedDateStr}</div>
+                                  <div className="tx-sub" style={{ fontSize: 11, color: 'var(--color-muted)' }}>{formattedDateStr}</div>
                                 )}
                               </div>
                             </div>
@@ -494,7 +494,7 @@ export default function App() {
                               </div>
                               <button
                                 type="button"
-                                style={{ background: 'none', border: 'none', color: '#71717a', fontSize: 14, cursor: 'pointer', padding: 4 }}
+                                style={{ background: 'none', border: 'none', color: 'var(--color-muted)', fontSize: 14, cursor: 'pointer', padding: 4 }}
                                 title="Excluir lançamento"
                                 onClick={() => handleDeleteTransaction(t)}
                               >

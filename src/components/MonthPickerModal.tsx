@@ -52,7 +52,7 @@ export function MonthPickerModal({ isOpen, selectedYear, selectedMonth, onSelect
           <button
             type="button"
             onClick={() => setYear((y) => y - 1)}
-            style={{ background: 'none', border: 'none', color: '#a1a1aa', fontSize: 22, cursor: 'pointer', padding: '4px 12px' }}
+            style={{ background: 'none', border: 'none', color: 'var(--color-muted)', fontSize: 22, cursor: 'pointer', padding: '4px 12px' }}
           >
             ‹
           </button>
@@ -64,7 +64,7 @@ export function MonthPickerModal({ isOpen, selectedYear, selectedMonth, onSelect
             style={{
               background: 'none',
               border: 'none',
-              color: year >= now.getFullYear() ? '#3f3f46' : '#a1a1aa',
+              color: year >= now.getFullYear() ? 'var(--color-disabled)' : 'var(--color-muted)',
               fontSize: 22,
               cursor: year >= now.getFullYear() ? 'default' : 'pointer',
               padding: '4px 12px',
@@ -95,9 +95,9 @@ export function MonthPickerModal({ isOpen, selectedYear, selectedMonth, onSelect
                 style={{
                   padding: '12px 4px',
                   borderRadius: 14,
-                  border: active ? '2px solid #6366f1' : '1px solid #27272a',
-                  background: active ? 'rgba(99, 102, 241, 0.2)' : '#27272a',
-                  color: future ? '#3f3f46' : active ? '#a5b4fc' : '#e4e4e7',
+                  border: active ? '2px solid var(--color-primary)' : '1px solid var(--color-border)',
+                  background: active ? 'var(--color-lime-soft)' : 'var(--color-surface)',
+                  color: future ? 'var(--color-disabled)' : active ? 'var(--color-forest)' : 'var(--color-ink)',
                   fontSize: 13,
                   fontWeight: active ? 700 : 600,
                   cursor: future ? 'default' : 'pointer',
@@ -120,9 +120,9 @@ export function MonthPickerModal({ isOpen, selectedYear, selectedMonth, onSelect
             width: '100%',
             padding: '13px',
             borderRadius: 16,
-            border: '1px solid #27272a',
+            border: '1px solid var(--color-border)',
             background: 'transparent',
-            color: '#a1a1aa',
+            color: 'var(--color-muted)',
             fontSize: 14,
             fontWeight: 600,
             cursor: 'pointer',

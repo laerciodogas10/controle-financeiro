@@ -246,7 +246,7 @@ export function AudioExpenseModal({ isOpen, onClose, onAdded }: Props) {
           <button className="dark-cancel-link" onClick={onClose}>
             Cancelar
           </button>
-          <span style={{ fontWeight: 700, fontSize: 15, color: '#f4f4f5' }}>
+          <span style={{ fontWeight: 700, fontSize: 15, color: 'var(--color-ink)' }}>
             🎙️ Despesa por Áudio
           </span>
           <div style={{ width: 60 }} /> {/* spacer */}
@@ -286,13 +286,13 @@ export function AudioExpenseModal({ isOpen, onClose, onAdded }: Props) {
                 <circle
                   cx="60" cy="60" r="52"
                   fill="none"
-                  stroke="rgba(239,68,68,0.15)"
+                  stroke="#FFECEB"
                   strokeWidth="6"
                 />
                 <circle
                   cx="60" cy="60" r="52"
                   fill="none"
-                  stroke="#ef4444"
+                  stroke="#FD2C22"
                   strokeWidth="6"
                   strokeLinecap="round"
                   strokeDasharray={`${2 * Math.PI * 52}`}
@@ -355,7 +355,7 @@ export function AudioExpenseModal({ isOpen, onClose, onAdded }: Props) {
         {/* ── CONFIRM ────────────────────────────────────────────────────── */}
         {(stage === 'confirm' || stage === 'saving') && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 8 }}>
-            <p style={{ fontSize: 13, color: '#a1a1aa', textAlign: 'center' }}>
+            <p style={{ fontSize: 13, color: 'var(--color-muted)', textAlign: 'center' }}>
               {despesas.length === 1
                 ? 'Confirme os dados antes de salvar:'
                 : `${despesas.length} despesas encontradas — confirme cada uma:`}
@@ -423,13 +423,13 @@ function DespesaCard({ despesa, index, total, categories, onChange, onRemove }: 
     <div className="audio-expense-card">
       {/* Cabeçalho do cartão */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-        <span style={{ fontSize: 13, fontWeight: 700, color: '#a1a1aa' }}>
+        <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--color-muted)' }}>
           {total > 1 ? `Despesa ${index + 1}` : 'Despesa'}
         </span>
         {total > 1 && (
           <button
             type="button"
-            style={{ background: 'none', border: 'none', color: '#71717a', cursor: 'pointer', fontSize: 14 }}
+            style={{ background: 'none', border: 'none', color: 'var(--color-muted)', cursor: 'pointer', fontSize: 14 }}
             onClick={() => onRemove(index)}
             title="Remover esta despesa"
           >
@@ -442,7 +442,7 @@ function DespesaCard({ despesa, index, total, categories, onChange, onRemove }: 
       <div className="dark-input-row" style={{ marginBottom: 8 }}>
         <span className="row-icon">💰</span>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, flex: 1 }}>
-          <span style={{ color: '#71717a', fontWeight: 600 }}>R$</span>
+          <span style={{ color: 'var(--color-muted)', fontWeight: 600 }}>R$</span>
           <input
             type="number"
             min="0"
@@ -484,7 +484,7 @@ function DespesaCard({ despesa, index, total, categories, onChange, onRemove }: 
       <div className="dark-input-row" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: 8 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
           <span className="row-icon">🏷️</span>
-          <span style={{ fontSize: 12, color: '#a1a1aa', fontWeight: 600 }}>Categoria</span>
+          <span style={{ fontSize: 12, color: 'var(--color-muted)', fontWeight: 600 }}>Categoria</span>
         </div>
         <div className="dark-category-pills" style={{ width: '100%' }}>
           {categories.map((c) => (
