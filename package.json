@@ -9,6 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@tabler/icons-react": "^3.31.0",
     "@vercel/node": "^10.0.0",
     "chart.js": "^4.5.1",
     "firebase": "^10.12.0",

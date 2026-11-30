@@ -4,6 +4,7 @@ import { addRevenue } from '../services/revenues'
 import { DatePickerModal } from './DatePickerModal'
 import { getStoredCategories, getStoredRevenueCategories, CategoryItem, getDescSuggestions, recordDescUsage } from '../services/categories'
 import type { ExpenseCategory } from '../types'
+import { CategoryIcon } from './CategoryIcon'
 
 interface Props {
   isOpen: boolean
@@ -224,7 +225,7 @@ export function TransactionModal({ isOpen, defaultType = 'despesa', onClose, onA
                     className={`dark-cat-pill ${categoria === c.id ? 'active' : ''}`}
                     onClick={() => { setCategoria(c.id); setDescricao('') }}
                   >
-                    <span>{c.emoji}</span>
+                    <CategoryIcon name={c.emoji} size={14} />
                     <span>{c.label}</span>
                   </button>
                 ))}

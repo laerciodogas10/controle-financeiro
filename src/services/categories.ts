@@ -1,31 +1,39 @@
+import { resolveIconKey } from '../components/CategoryIcon'
+
 export interface CategoryItem {
   id: string
   label: string
+  // Chave do ícone (ver components/CategoryIcon.tsx). Categorias antigas
+  // podem ter um emoji aqui; ele é convertido ao ler.
   emoji: string
+}
+
+function migrateIcons(list: CategoryItem[]): CategoryItem[] {
+  return list.map((c) => ({ ...c, emoji: resolveIconKey(c.emoji) }))
 }
 
 // Categorias de DESPESAS
 export const DEFAULT_CATEGORIES: CategoryItem[] = [
-  { id: 'mercado', label: 'Mercado', emoji: '🛒' },
-  { id: 'energia', label: 'Energia', emoji: '⚡' },
-  { id: 'agua', label: 'Água', emoji: '💧' },
-  { id: 'gasolina', label: 'Gasolina', emoji: '⛽' },
-  { id: 'outros', label: 'Outros', emoji: '📦' },
+  { id: 'mercado', label: 'Mercado', emoji: 'mercado' },
+  { id: 'energia', label: 'Energia', emoji: 'energia' },
+  { id: 'agua', label: 'Água', emoji: 'agua' },
+  { id: 'gasolina', label: 'Gasolina', emoji: 'gasolina' },
+  { id: 'outros', label: 'Outros', emoji: 'outros' },
 ]
 
 // Categorias de RECEITAS
 export const DEFAULT_REVENUE_CATEGORIES: CategoryItem[] = [
-  { id: 'venda_gas', label: 'Venda de Gás', emoji: '🔥' },
-  { id: 'servico', label: 'Serviço', emoji: '🛠️' },
-  { id: 'transferencia', label: 'Transferência', emoji: '💸' },
-  { id: 'outros_receita', label: 'Outros', emoji: '💰' },
+  { id: 'venda_gas', label: 'Venda de Gás', emoji: 'fogo' },
+  { id: 'servico', label: 'Serviço', emoji: 'servico' },
+  { id: 'transferencia', label: 'Transferência', emoji: 'dinheiro' },
+  { id: 'outros_receita', label: 'Outros', emoji: 'receita' },
 ]
 
 export function getStoredCategories(): CategoryItem[] {
   const data = localStorage.getItem('user_categories')
   if (data) {
     try {
-      return JSON.parse(data)
+      return migrateIcons(JSON.parse(data))
     } catch (e) {
       console.error('Erro ao ler categorias:', e)
     }
@@ -41,7 +49,7 @@ export function getStoredRevenueCategories(): CategoryItem[] {
   const data = localStorage.getItem('user_revenue_categories')
   if (data) {
     try {
-      return JSON.parse(data)
+      return migrateIcons(JSON.parse(data))
     } catch (e) {
       console.error('Erro ao ler categorias de receita:', e)
     }

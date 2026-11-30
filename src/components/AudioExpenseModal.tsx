@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, useCallback } from 'react'
 import { addExpense } from '../services/expenses'
 import { getStoredCategories } from '../services/categories'
 import type { ExpenseCategory } from '../types'
+import { CategoryIcon } from './CategoryIcon'
 
 // ─── Tipos ────────────────────────────────────────────────────────────────────
 interface DespesaExtracted {
@@ -416,7 +417,7 @@ function DespesaCard({ despesa, index, total, categories, onChange, onRemove }: 
   const catMeta = categories.find((c) => c.id === despesa.categoria) || {
     id: 'outros',
     label: 'Outros',
-    emoji: '📦',
+    emoji: 'outros',
   }
 
   return (
@@ -494,7 +495,7 @@ function DespesaCard({ despesa, index, total, categories, onChange, onRemove }: 
               className={`dark-cat-pill ${despesa.categoria === c.id ? 'active' : ''}`}
               onClick={() => onChange(index, 'categoria', c.id)}
             >
-              <span>{c.emoji}</span>
+              <CategoryIcon name={c.emoji} size={14} />
               <span>{c.label}</span>
             </button>
           ))}

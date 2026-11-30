@@ -12,6 +12,7 @@ import {
 import { Doughnut, Bar } from 'react-chartjs-2'
 import type { TransactionItem } from '../types'
 import { getStoredCategories, getStoredRevenueCategories } from '../services/categories'
+import { CategoryIcon } from './CategoryIcon'
 
 // Registrando módulos do Chart.js
 ChartJS.register(
@@ -46,8 +47,8 @@ function getCategoryMeta(catId: string, tipo: 'despesa' | 'receita') {
   const categories = tipo === 'despesa' ? getStoredCategories() : getStoredRevenueCategories()
   const found = categories.find((c) => c.id === catId || c.id === catId?.toLowerCase())
   if (found) return found
-  if (catId === 'venda_gas') return { id: 'venda_gas', label: 'Venda de Gás', emoji: '🔥' }
-  return { id: catId, label: catId, emoji: tipo === 'receita' ? '💰' : '📦' }
+  if (catId === 'venda_gas') return { id: 'venda_gas', label: 'Venda de Gás', emoji: 'fogo' }
+  return { id: catId, label: catId, emoji: tipo === 'receita' ? 'receita' : 'outros' }
 }
 
 const PALETTE = [
@@ -212,7 +213,7 @@ export function ChartsPage({ transactions }: ChartsPageProps) {
 
   // 2. DADOS PARA O GRÁFICO DE BARRAS POR CATEGORIA
   const barCategoryChartData = {
-    labels: categoryData.labels.map((l, i) => `${categoryData.breakdown[i]?.emoji || ''} ${l}`),
+    labels: categoryData.labels,
     datasets: [
       {
         label: categoryType === 'despesa' ? 'Despesas' : 'Receitas',
@@ -496,7 +497,7 @@ export function ChartsPage({ transactions }: ChartsPageProps) {
                     >
                       <div className="cat-meta-left">
                         <span className="cat-color-dot" style={{ backgroundColor: item.color }} />
-                        <span className="cat-emoji">{item.emoji}</span>
+                        <span className="cat-emoji"><CategoryIcon name={item.emoji} size={16} /></span>
                         <span className="cat-name">{item.label}</span>
                       </div>
                       <div className="cat-meta-right">

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { CategoryItem, getStoredCategories, saveCategories } from '../services/categories'
+import { CategoryIcon, CategoryIconPicker, resolveIconKey } from './CategoryIcon'
 
 interface Props {
   isOpen: boolean
@@ -9,7 +10,6 @@ interface Props {
   onCategoriesUpdated: () => void
 }
 
-const COMMON_EMOJIS = ['🛒', '⚡', '💧', '⛽', '📦', '🏠', '🍕', '🚗', '💊', '🎓', '🛍️', '🎮', '✈️', '🐾', '💰', '🛠️']
 
 export function SettingsModal({
   isOpen,
@@ -27,7 +27,7 @@ export function SettingsModal({
   const [categories, setCategories] = useState<CategoryItem[]>(getStoredCategories())
   const [editingId, setEditingId] = useState<string | null>(null)
   const [editLabel, setEditLabel] = useState('')
-  const [editEmoji, setEditEmoji] = useState('📦')
+  const [editEmoji, setEditEmoji] = useState('outros')
 
   if (!isOpen) return null
 
@@ -54,13 +54,13 @@ export function SettingsModal({
   const handleStartEdit = (cat: CategoryItem) => {
     setEditingId(cat.id)
     setEditLabel(cat.label)
-    setEditEmoji(cat.emoji)
+    setEditEmoji(resolveIconKey(cat.emoji))
   }
 
   const handleStartNew = () => {
     setEditingId('NEW_CAT')
     setEditLabel('')
-    setEditEmoji('✨')
+    setEditEmoji('outros')
   }
 
   const handleSaveCategory = () => {
@@ -199,33 +199,8 @@ export function SettingsModal({
                 </h4>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                  <label style={{ fontSize: 12, color: 'var(--color-muted)' }}>Emoji:</label>
-                  <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                    <span style={{ fontSize: 24, padding: '4px 10px', background: 'var(--color-surface)', borderRadius: 12 }}>
-                      {editEmoji}
-                    </span>
-                    <input
-                      type="text"
-                      className="dark-text-input"
-                      style={{ width: 60, textAlign: 'center', background: 'var(--color-surface)', padding: 8, borderRadius: 10 }}
-                      value={editEmoji}
-                      onChange={(e) => setEditEmoji(e.target.value)}
-                      maxLength={2}
-                    />
-                  </div>
-
-                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 6 }}>
-                    {COMMON_EMOJIS.map((em) => (
-                      <button
-                        key={em}
-                        type="button"
-                        style={{ background: 'var(--color-surface)', border: 'none', fontSize: 18, padding: '4px 8px', borderRadius: 8, cursor: 'pointer' }}
-                        onClick={() => setEditEmoji(em)}
-                      >
-                        {em}
-                      </button>
-                    ))}
-                  </div>
+                  <label style={{ fontSize: 12, color: 'var(--color-muted)' }}>Escolha um ícone:</label>
+                  <CategoryIconPicker value={editEmoji} onChange={setEditEmoji} />
                 </div>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 10 }}>
@@ -270,7 +245,7 @@ export function SettingsModal({
                       style={{ justifyContent: 'space-between' }}
                     >
                       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                        <span style={{ fontSize: 20 }}>{c.emoji}</span>
+                        <span className="cat-list-icon"><CategoryIcon name={c.emoji} size={20} /></span>
                         <span style={{ color: 'var(--color-ink)', fontWeight: 600, fontSize: 14 }}>{c.label}</span>
                       </div>
 

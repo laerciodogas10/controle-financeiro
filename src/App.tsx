@@ -12,6 +12,7 @@ import { MonthPickerModal } from './components/MonthPickerModal'
 import { AudioExpenseModal } from './components/AudioExpenseModal'
 import { getStoredCategories, getStoredRevenueCategories } from './services/categories'
 import type { Expense, Revenue, TransactionItem } from './types'
+import { CategoryIcon } from './components/CategoryIcon'
 
 function formatBRL(n: number) {
   return n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
@@ -22,8 +23,8 @@ function getCategoryMeta(catId: string, tipo: 'despesa' | 'receita') {
   const found = categories.find((c) => c.id === catId || c.id === catId?.toLowerCase())
   if (found) return found
   // Fallback especial para venda_gas (auto)
-  if (catId === 'venda_gas') return { id: 'venda_gas', label: 'Venda de Gás', emoji: '🔥' }
-  return { id: catId, label: catId, emoji: tipo === 'receita' ? '💰' : '📦' }
+  if (catId === 'venda_gas') return { id: 'venda_gas', label: 'Venda de Gás', emoji: 'fogo' }
+  return { id: catId, label: catId, emoji: tipo === 'receita' ? 'receita' : 'outros' }
 }
 
 function getDateMs(dateObj: any): number {
@@ -468,7 +469,7 @@ export default function App() {
                           <div className="transaction-card">
                             <div className="tx-info">
                               <div className={`tx-icon ${isReceita ? 'revenue' : 'expense'}`}>
-                                {catMeta.emoji}
+                                <CategoryIcon name={catMeta.emoji} size={20} />
                               </div>
                               <div>
                                 <div className="tx-title" style={{ textTransform: 'capitalize' }}>
