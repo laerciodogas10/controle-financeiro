@@ -2,7 +2,7 @@ import { useEffect, useState, useCallback } from 'react'
 import { onAuthStateChanged, signOut, type User } from 'firebase/auth'
 import { auth } from './firebase'
 import { Login } from './components/Login'
-import { subscribeDailyProfit } from './services/sales'
+import { subscribeRecentDailyProfits } from './services/sales'
 import { getAllExpenses, deleteExpense, subscribeExpenses } from './services/expenses'
 import { getAllRevenues, deleteRevenue, syncDailyRevenue, subscribeRevenues } from './services/revenues'
 import { TransactionModal } from './components/TransactionModal'
@@ -190,10 +190,23 @@ export default function App() {
 
   useEffect(() => {
     if (!user) return
-    const unsubscribe = subscribeDailyProfit(async (profit) => {
-      setLucro(profit.lucro)
-      await syncDailyRevenue(profit.lucro, profit.qtdVendas)
-    })
+    // Sincroniza o lucro do Didi Gás de hoje E dos últimos dias. Assim, se o
+    // app não foi aberto num dia, o lucro daquele dia entra na próxima vez
+    // que abrir (antes só o dia de hoje era gravado).
+    const unsubscribe = subscribeRecentDailyProfits(async (porDia) => {
+      const hoje = new Date()
+      const hojeKey = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}-${String(hoje.getDate()).padStart(2, '0')}`
+      setLucro(porDia.get(hojeKey)?.lucro || 0)
+      for (const [key, p] of porDia) {
+        const [y, m, d] = key.split('-').map(Number)
+        const data = key === hojeKey ? hoje : (p.ultimaVenda || new Date(y, m - 1, d, 23, 59))
+        try {
+          await syncDailyRevenue(p.lucro, p.qtdVendas, data)
+        } catch (err) {
+          console.error(`Erro ao sincronizar lucro do dia ${key}:`, err)
+        }
+      }
+    }, 7)
     return () => unsubscribe()
   }, [user])
 

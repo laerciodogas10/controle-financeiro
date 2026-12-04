@@ -4,6 +4,7 @@ import {
   getDocs,
   doc,
   setDoc,
+  getDoc,
   Timestamp,
   onSnapshot,
 } from 'firebase/firestore'
@@ -21,10 +22,20 @@ export async function syncDailyRevenue(lucro: number, quantidadeVendas: number, 
   if (lucro <= 0 || quantidadeVendas <= 0) return
 
   const key = dateKey(date)
-  await setDoc(doc(db, REVENUES_COLLECTION, `auto_venda_gas_${key}`), {
+  const ref = doc(db, REVENUES_COLLECTION, `auto_venda_gas_${key}`)
+  const descricao = `Didi Gás - Lucro do dia (${quantidadeVendas} vendas)`
+
+  // Evita regravar (e mexer no horário) quando nada mudou desde a última vez
+  const atual = await getDoc(ref)
+  if (atual.exists()) {
+    const d = atual.data() as any
+    if (d.valor === lucro && d.descricao === descricao) return
+  }
+
+  await setDoc(ref, {
     categoria: 'venda_gas',
     valor: lucro,
-    descricao: `Didi Gás - Lucro do dia (${quantidadeVendas} vendas)`,
+    descricao,
     origem: 'auto',
     createdAt: Timestamp.fromDate(date),
   })
