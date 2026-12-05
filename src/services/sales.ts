@@ -114,3 +114,66 @@ export function subscribeDailyProfit(
     }
   )
 }
+
+export type DailyProfit = {
+  faturamento: number
+  lucro: number
+  qtdVendas: number
+  /** Horário da última venda do dia (usado como data da receita automática) */
+  ultimaVenda: Date | null
+}
+
+function dayKey(date: Date) {
+  const y = date.getFullYear()
+  const m = String(date.getMonth() + 1).padStart(2, '0')
+  const d = String(date.getDate()).padStart(2, '0')
+  return `${y}-${m}-${d}`
+}
+
+/**
+ * Agrupa as vendas dos últimos `dias` dias (incluindo hoje) por dia.
+ * Vendas sem data reconhecível contam para hoje (mesmo comportamento antigo).
+ */
+function summarizeByDay(snap: any, dias: number): Map<string, DailyProfit> {
+  const hoje = new Date()
+  const inicio = startOfDay(hoje)
+  inicio.setDate(inicio.getDate() - (dias - 1))
+  const fim = endOfDay(hoje)
+
+  const porDia = new Map<string, DailyProfit>()
+  snap.forEach((doc: any) => {
+    const sale = doc.data() as any
+    if (sale.status === 'CANCELADO') return
+    if (isFiadoPaymentEntry(sale)) return
+
+    const saleDate = resolveSaleDate(sale)
+    const valida = saleDate && !isNaN(saleDate.getTime())
+    if (valida && (saleDate! < inicio || saleDate! > fim)) return
+
+    const key = dayKey(valida ? saleDate! : hoje)
+    const atual = porDia.get(key) || { faturamento: 0, lucro: 0, qtdVendas: 0, ultimaVenda: null }
+    atual.faturamento += Number(sale.total || sale.faturamento || sale.valor || 0)
+    atual.lucro += Number(sale.lucro || 0)
+    atual.qtdVendas += 1
+    if (valida && (!atual.ultimaVenda || saleDate! > atual.ultimaVenda)) atual.ultimaVenda = saleDate!
+    porDia.set(key, atual)
+  })
+  return porDia
+}
+
+/**
+ * Escuta as vendas do Didi Gás e entrega o resumo de cada um dos últimos
+ * `dias` dias. Serve para preencher os dias em que o app de finanças não foi
+ * aberto (antes só o dia de hoje era sincronizado, e só com o app aberto).
+ * A chave do Map é "AAAA-MM-DD".
+ */
+export function subscribeRecentDailyProfits(
+  callback: (porDia: Map<string, DailyProfit>) => void,
+  dias = 7
+) {
+  return onSnapshot(
+    collection(didiGasDb, SALES_COLLECTION),
+    (snap) => callback(summarizeByDay(snap, dias)),
+    (err) => console.error('Erro no listener de vendas do Didi Gas:', err)
+  )
+}
