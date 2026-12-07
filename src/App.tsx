@@ -1,4 +1,5 @@
 import { useEffect, useState, useCallback } from 'react'
+import { IconEye, IconEyeOff } from '@tabler/icons-react'
 import { onAuthStateChanged, signOut, type User } from 'firebase/auth'
 import { auth } from './firebase'
 import { Login } from './components/Login'
@@ -76,8 +77,20 @@ export default function App() {
     return parseFloat(localStorage.getItem('saldo_ajuste') || '0')
   })
 
-  // Visibilidade do saldo
-  const [showBalance, setShowBalance] = useState(true)
+  // Visibilidade dos valores (olho): saldo, resumo do mês e resumo do dia.
+  // Fica salvo no aparelho para continuar escondido ao reabrir o app.
+  const useVisibility = (key: string) => {
+    const [visible, setVisible] = useState(() => localStorage.getItem(key) !== '0')
+    const toggle = () =>
+      setVisible((v) => {
+        localStorage.setItem(key, v ? '0' : '1')
+        return !v
+      })
+    return [visible, toggle] as const
+  }
+  const [showBalance, toggleBalance] = useVisibility('mostrar_saldo')
+  const [showMonth, toggleMonth] = useVisibility('mostrar_mes')
+  const [showDay, toggleDay] = useVisibility('mostrar_dia')
 
   // Modais
   const [isModalOpen, setIsModalOpen] = useState(false)
@@ -347,19 +360,38 @@ export default function App() {
             <div className="balance-card">
               <div className="balance-header">
                 <span>Saldo</span>
+                <button
+                  type="button"
+                  className="eye-btn"
+                  onClick={toggleBalance}
+                  aria-label={showBalance ? 'Esconder saldo' : 'Mostrar saldo'}
+                >
+                  {showBalance ? <IconEye size={18} stroke={1.75} /> : <IconEyeOff size={18} stroke={1.75} />}
+                </button>
               </div>
 
               <div className={`balance-amount ${!showBalance ? 'hidden-val' : ''}`}>
                 {showBalance ? formatBRL(saldoAtual) : '••••••••'}
               </div>
 
+              <div className="balance-header section-header">
+                <span>Resumo do mês · <span style={{ textTransform: 'capitalize' }}>{currentMonthName}</span></span>
+                <button
+                  type="button"
+                  className="eye-btn"
+                  onClick={toggleMonth}
+                  aria-label={showMonth ? 'Esconder valores do mês' : 'Mostrar valores do mês'}
+                >
+                  {showMonth ? <IconEye size={18} stroke={1.75} /> : <IconEyeOff size={18} stroke={1.75} />}
+                </button>
+              </div>
               <div className="income-expense-row">
                 <div className="indicator-pill">
                   <div className="pill-icon green">↑</div>
                   <div className="pill-details">
-                    <span className="pill-label">Receitas</span>
+                    <span className="pill-label">Receitas do mês</span>
                     <span className="pill-value green">
-                      {showBalance ? formatBRL(filteredReceitas) : '•••••'}
+                      {showMonth ? formatBRL(filteredReceitas) : '•••••'}
                     </span>
                   </div>
                 </div>
@@ -367,9 +399,9 @@ export default function App() {
                 <div className="indicator-pill">
                   <div className="pill-icon red">↓</div>
                   <div className="pill-details">
-                    <span className="pill-label">Despesas</span>
+                    <span className="pill-label">Despesas do mês</span>
                     <span className="pill-value red">
-                      {showBalance ? formatBRL(filteredDespesas) : '•••••'}
+                      {showMonth ? formatBRL(filteredDespesas) : '•••••'}
                     </span>
                   </div>
                 </div>
@@ -377,6 +409,17 @@ export default function App() {
 
               {/* Resumo do dia selecionado, com navegação < Dia > */}
               <div style={{ marginTop: 16, paddingTop: 16, borderTop: '1px solid var(--color-border)' }}>
+                <div className="balance-header section-header">
+                  <span>Resumo do dia</span>
+                  <button
+                  type="button"
+                  className="eye-btn"
+                  onClick={toggleDay}
+                  aria-label={showDay ? 'Esconder valores do dia' : 'Mostrar valores do dia'}
+                >
+                  {showDay ? <IconEye size={18} stroke={1.75} /> : <IconEyeOff size={18} stroke={1.75} />}
+                </button>
+                </div>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 16, marginBottom: 10 }}>
                   <button
                     type="button"
@@ -404,7 +447,7 @@ export default function App() {
                     <div className="pill-details">
                       <span className="pill-label" style={{ fontSize: 11 }}>Receita do dia</span>
                       <span className="pill-value green" style={{ fontSize: 13 }}>
-                        {showBalance ? formatBRL(receitaDoDia) : '•••••'}
+                        {showDay ? formatBRL(receitaDoDia) : '•••••'}
                       </span>
                     </div>
                   </div>
@@ -414,7 +457,7 @@ export default function App() {
                     <div className="pill-details">
                       <span className="pill-label" style={{ fontSize: 11 }}>Despesa do dia</span>
                       <span className="pill-value red" style={{ fontSize: 13 }}>
-                        {showBalance ? formatBRL(despesaDoDia) : '•••••'}
+                        {showDay ? formatBRL(despesaDoDia) : '•••••'}
                       </span>
                     </div>
                   </div>
