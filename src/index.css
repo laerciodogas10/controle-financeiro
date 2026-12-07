@@ -238,6 +238,15 @@ input::placeholder, textarea::placeholder {
   border-radius: 50%;
 }
 
+.balance-header.section-header {
+  justify-content: space-between;
+  margin-bottom: var(--space-2, 8px);
+}
+
+.balance-header:not(.section-header) .eye-btn {
+  margin-left: 2px;
+}
+
 .balance-amount {
   font-size: var(--font-size-metric);
   font-weight: 700;
