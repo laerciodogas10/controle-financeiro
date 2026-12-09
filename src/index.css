@@ -1479,3 +1479,84 @@ input::placeholder, textarea::placeholder {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ── Pessoal / Didi Gás ─────────────────────────────────────────────── */
+.conta-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  width: 100%;
+}
+
+.conta-toggle-btn {
+  padding: 12px 10px;
+  border-radius: 14px;
+  border: 1.5px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-muted);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.conta-toggle-btn.active-red {
+  background: var(--color-danger-soft);
+  border-color: var(--color-danger-text);
+  color: var(--color-danger-text);
+}
+
+.conta-toggle-btn.active-green {
+  background: var(--color-lime-soft);
+  border-color: var(--color-forest);
+  color: var(--color-forest);
+}
+
+.subcat-hint {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--color-muted);
+  line-height: 1.35;
+}
+
+/* Seletor Tudo / Pessoal / Didi Gás da tela inicial */
+.conta-filter {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 12px;
+  background: var(--color-surface-muted);
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+}
+
+.conta-filter button {
+  border: none;
+  background: transparent;
+  color: var(--color-muted);
+  padding: 9px 6px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.conta-filter button.active {
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.conta-tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 600;
+  vertical-align: middle;
+  background: var(--color-surface-muted);
+  color: var(--color-muted);
+  text-transform: none;
+}

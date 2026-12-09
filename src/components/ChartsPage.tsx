@@ -11,7 +11,7 @@ import {
 } from 'chart.js'
 import { Doughnut, Bar } from 'react-chartjs-2'
 import type { TransactionItem } from '../types'
-import { getStoredCategories, getStoredRevenueCategories } from '../services/categories'
+import { findCategory } from '../services/categories'
 import { CategoryIcon } from './CategoryIcon'
 
 // Registrando módulos do Chart.js
@@ -44,8 +44,7 @@ function getDateMs(dateObj: any): number {
 }
 
 function getCategoryMeta(catId: string, tipo: 'despesa' | 'receita') {
-  const categories = tipo === 'despesa' ? getStoredCategories() : getStoredRevenueCategories()
-  const found = categories.find((c) => c.id === catId || c.id === catId?.toLowerCase())
+  const found = findCategory(catId, tipo)
   if (found) return found
   if (catId === 'venda_gas') return { id: 'venda_gas', label: 'Venda de Gás', emoji: 'fogo' }
   return { id: catId, label: catId, emoji: tipo === 'receita' ? 'receita' : 'outros' }

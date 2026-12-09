@@ -10,17 +10,30 @@ import { TransactionModal } from './components/TransactionModal'
 import { SettingsModal } from './components/SettingsModal'
 import { ChartsPage } from './components/ChartsPage'
 import { MonthPickerModal } from './components/MonthPickerModal'
-import { getStoredCategories, getStoredRevenueCategories } from './services/categories'
-import type { Expense, Revenue, TransactionItem } from './types'
+import { findCategory } from './services/categories'
+import { CONTAS, contaDoLancamento, type Conta, type Expense, type Revenue, type TransactionItem } from './types'
 import { CategoryIcon } from './components/CategoryIcon'
 
 function formatBRL(n: number) {
   return n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
 }
 
-function getCategoryMeta(catId: string, tipo: 'despesa' | 'receita') {
-  const categories = tipo === 'despesa' ? getStoredCategories() : getStoredRevenueCategories()
-  const found = categories.find((c) => c.id === catId || c.id === catId?.toLowerCase())
+type ContaFiltro = 'tudo' | Conta
+
+const AJUSTE_KEYS: Record<Conta, string> = {
+  pessoal: 'saldo_ajuste',
+  didi_gas: 'saldo_ajuste_didi_gas',
+}
+
+function readAjustes(): Record<Conta, number> {
+  return {
+    pessoal: parseFloat(localStorage.getItem(AJUSTE_KEYS.pessoal) || '0') || 0,
+    didi_gas: parseFloat(localStorage.getItem(AJUSTE_KEYS.didi_gas) || '0') || 0,
+  }
+}
+
+function getCategoryMeta(catId: string, tipo: 'despesa' | 'receita', conta: Conta = 'pessoal') {
+  const found = findCategory(catId, tipo, conta)
   if (found) return found
   // Fallback especial para venda_gas (auto)
   if (catId === 'venda_gas') return { id: 'venda_gas', label: 'Venda de Gás', emoji: 'fogo' }
@@ -63,18 +76,24 @@ export default function App() {
 
   const [lucro, setLucro] = useState(0)
   const [transactions, setTransactions] = useState<TransactionItem[]>([])
-  const [totalReceitas, setTotalReceitas] = useState(0)
-  const [totalDespesas, setTotalDespesas] = useState(0)
   const [loading, setLoading] = useState(true)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
 
   // Dia selecionado para o resumo diário (com navegação < / >)
   const [selectedDay, setSelectedDay] = useState(() => new Date())
 
-  // Saldo Ajuste (Local Storage)
-  const [saldoAjuste, setSaldoAjuste] = useState(() => {
-    return parseFloat(localStorage.getItem('saldo_ajuste') || '0')
+  // Saldo Ajuste por conta (Local Storage)
+  const [saldoAjustes, setSaldoAjustes] = useState<Record<Conta, number>>(readAjustes)
+
+  // Qual conta a tela inicial mostra: Tudo, Pessoal ou Didi Gás
+  const [contaFiltro, setContaFiltroState] = useState<ContaFiltro>(() => {
+    const v = localStorage.getItem('conta_filtro')
+    return v === 'pessoal' || v === 'didi_gas' ? v : 'tudo'
   })
+  const setContaFiltro = (v: ContaFiltro) => {
+    localStorage.setItem('conta_filtro', v)
+    setContaFiltroState(v)
+  }
 
   // Visibilidade dos valores (olho): saldo, resumo do mês e resumo do dia.
   // Fica salvo no aparelho para continuar escondido ao reabrir o app.
@@ -122,6 +141,8 @@ export default function App() {
         categoria: r.categoria,
         valor: r.valor,
         descricao: r.descricao,
+        conta: contaDoLancamento(r),
+        subcategoriaNome: r.subcategoriaNome,
         createdAt: r.createdAt,
       })
     })
@@ -133,6 +154,8 @@ export default function App() {
         categoria: e.categoria,
         valor: e.valor,
         descricao: e.descricao,
+        conta: contaDoLancamento(e),
+        subcategoriaNome: e.subcategoriaNome,
         createdAt: e.createdAt,
       })
     })
@@ -140,8 +163,6 @@ export default function App() {
     items.sort((a, b) => getDateMs(b.createdAt) - getDateMs(a.createdAt))
 
     setTransactions(items)
-    setTotalReceitas(revs.reduce((sum, revenue) => sum + (revenue.valor || 0), 0))
-    setTotalDespesas(exps.reduce((s, e) => s + (e.valor || 0), 0))
   }, [])
 
   // Recarga manual (botão 🔄 / "Tentar novamente"). Não mostra a tela de
@@ -258,8 +279,19 @@ export default function App() {
   if (checkingAuth) return null
   if (!user) return <Login />
 
+  // Lançamentos da conta escolhida no seletor (Tudo / Pessoal / Didi Gás)
+  const contaTransactions = contaFiltro === 'tudo'
+    ? transactions
+    : transactions.filter((t) => t.conta === contaFiltro)
+
+  // Saldo líquido de cada conta (sem ajuste), usado nas Definições
+  const netPorConta: Record<Conta, number> = { pessoal: 0, didi_gas: 0 }
+  transactions.forEach((t) => {
+    netPorConta[t.conta] += t.tipo === 'receita' ? (t.valor || 0) : -(t.valor || 0)
+  })
+
   // Filtra transações pelo mês/ano selecionado
-  const filteredTransactions = transactions.filter((t) => {
+  const filteredTransactions = contaTransactions.filter((t) => {
     const d = new Date(getDateMs(t.createdAt))
     return d.getFullYear() === selectedYear && d.getMonth() === selectedMonth
   })
@@ -272,7 +304,9 @@ export default function App() {
     .filter((t) => t.tipo === 'despesa')
     .reduce((sum, t) => sum + t.valor, 0)
 
-  const saldoAtual = saldoAjuste + totalReceitas - totalDespesas
+  const saldoAtual = contaFiltro === 'tudo'
+    ? saldoAjustes.pessoal + saldoAjustes.didi_gas + netPorConta.pessoal + netPorConta.didi_gas
+    : saldoAjustes[contaFiltro] + netPorConta[contaFiltro]
 
   const selectedMonthDate = new Date(selectedYear, selectedMonth, 1)
   const currentMonthName = selectedMonthDate.toLocaleDateString('pt-BR', { month: 'long' })
@@ -340,6 +374,21 @@ export default function App() {
       </header>
 
       <main className="main-content">
+        <div className="conta-filter" role="tablist" aria-label="Qual conta mostrar">
+          {([{ id: 'tudo', label: 'Tudo' }, ...CONTAS] as { id: ContaFiltro; label: string }[]).map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              role="tab"
+              aria-selected={contaFiltro === c.id}
+              className={contaFiltro === c.id ? 'active' : ''}
+              onClick={() => setContaFiltro(c.id)}
+            >
+              {c.label}
+            </button>
+          ))}
+        </div>
+
         {loading ? (
           <div style={{ textAlign: 'center', padding: '40px 0', color: 'var(--color-muted)' }}>
             <p>Carregando finanças...</p>
@@ -352,12 +401,12 @@ export default function App() {
             </button>
           </div>
         ) : activeTab === 'charts' ? (
-          <ChartsPage transactions={transactions} />
+          <ChartsPage transactions={contaTransactions} />
         ) : (
           <>
             <div className="balance-card">
               <div className="balance-header">
-                <span>Saldo</span>
+                <span>Saldo{contaFiltro !== 'tudo' ? ` · ${CONTAS.find((c) => c.id === contaFiltro)?.label}` : ''}</span>
                 <button
                   type="button"
                   className="eye-btn"
@@ -485,7 +534,7 @@ export default function App() {
                 <div className="empty-state">
                   <p>Nenhum lançamento em {capitalizedMonth}{selectedYear !== new Date().getFullYear() ? ` de ${selectedYear}` : ''}.</p>
                   <span style={{ fontSize: 12, color: 'var(--color-muted)', display: 'block', marginTop: 4 }}>
-                    {transactions.length > 0 ? 'Selecione outro mês para ver lançamentos.' : 'Use os botões acima para registrar.'}
+                    {contaTransactions.length > 0 ? 'Selecione outro mês para ver lançamentos.' : 'Use os botões acima para registrar.'}
                   </span>
                 </div>
               ) : (
@@ -494,7 +543,7 @@ export default function App() {
                     let lastDayKey: string | null = null
                     return filteredTransactions.map((t) => {
                       const isReceita = t.tipo === 'receita'
-                      const catMeta = getCategoryMeta(t.categoria, t.tipo)
+                      const catMeta = getCategoryMeta(t.categoria, t.tipo, t.conta)
                       const formattedDateStr = formatDate(t.createdAt)
                       const isAuto = t.id?.startsWith('auto_venda_gas_')
 
@@ -518,6 +567,12 @@ export default function App() {
                               <div>
                                 <div className="tx-title" style={{ textTransform: 'capitalize' }}>
                                   {catMeta.label}
+                                  {t.subcategoriaNome && (
+                                    <span style={{ fontWeight: 500, color: 'var(--color-muted)' }}> › {t.subcategoriaNome}</span>
+                                  )}
+                                  {contaFiltro === 'tudo' && (
+                                    <span className="conta-tag">{t.conta === 'didi_gas' ? 'Didi Gás' : 'Pessoal'}</span>
+                                  )}
                                   {isAuto && (
                                     <span style={{ fontSize: 10, color: 'var(--color-muted)', marginLeft: 6, fontWeight: 400 }}>
                                       (auto)
@@ -581,16 +636,19 @@ export default function App() {
       <TransactionModal
         isOpen={isModalOpen}
         defaultType={modalType}
+        defaultConta={contaFiltro === 'tudo' ? 'pessoal' : contaFiltro}
         onClose={() => setIsModalOpen(false)}
         onAdded={load}
       />
 
       <SettingsModal
         isOpen={isSettingsOpen}
-        currentNetBalance={totalReceitas - totalDespesas}
+        netPorConta={netPorConta}
+        defaultConta={contaFiltro === 'tudo' ? 'pessoal' : contaFiltro}
         onClose={() => setIsSettingsOpen(false)}
-        onBalanceUpdated={(newAjuste) => {
-          setSaldoAjuste(newAjuste)
+        onBalanceUpdated={(conta, newAjuste) => {
+          localStorage.setItem(AJUSTE_KEYS[conta], String(newAjuste))
+          setSaldoAjustes((prev) => ({ ...prev, [conta]: newAjuste }))
           load()
         }}
         onCategoriesUpdated={load}
