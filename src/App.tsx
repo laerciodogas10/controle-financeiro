@@ -535,7 +535,7 @@ export default function App() {
 
                             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                               <div className={`tx-amount ${isReceita ? 'revenue' : 'expense'}`}>
-                                {isReceita ? '+ ' : '- '}{showBalance ? formatBRL(t.valor) : '•••••'}
+                                {isReceita ? '+ ' : '- '}{formatBRL(t.valor)}
                               </div>
                               <button
                                 type="button"
