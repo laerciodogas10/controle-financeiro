@@ -1,4 +1,12 @@
 import { resolveIconKey } from '../components/CategoryIcon'
+import type { Conta } from '../types'
+
+export interface SubcategoryItem {
+  id: string
+  label: string
+  /** Texto fixo que explica a subcategoria (aparece como dica ao escolher) */
+  descricao?: string
+}
 
 export interface CategoryItem {
   id: string
@@ -6,6 +14,7 @@ export interface CategoryItem {
   // Chave do ícone (ver components/CategoryIcon.tsx). Categorias antigas
   // podem ter um emoji aqui; ele é convertido ao ler.
   emoji: string
+  subcategorias?: SubcategoryItem[]
 }
 
 function migrateIcons(list: CategoryItem[]): CategoryItem[] {
@@ -29,8 +38,33 @@ export const DEFAULT_REVENUE_CATEGORIES: CategoryItem[] = [
   { id: 'outros_receita', label: 'Outros', emoji: 'receita' },
 ]
 
-export function getStoredCategories(): CategoryItem[] {
-  const data = localStorage.getItem('user_categories')
+// Categorias do DIDI GÁS (empresa)
+export const DEFAULT_DIDI_CATEGORIES: CategoryItem[] = [
+  { id: 'didi_compra_gas', label: 'Compra de Gás', emoji: 'fogo' },
+  { id: 'didi_combustivel', label: 'Combustível', emoji: 'gasolina' },
+  { id: 'didi_funcionario', label: 'Funcionário', emoji: 'pessoa' },
+  { id: 'didi_manutencao', label: 'Manutenção', emoji: 'servico' },
+  { id: 'didi_outros', label: 'Outros', emoji: 'outros' },
+]
+
+export const DEFAULT_DIDI_REVENUE_CATEGORIES: CategoryItem[] = [
+  { id: 'venda_gas', label: 'Venda de Gás', emoji: 'fogo' },
+  { id: 'didi_outros_receita', label: 'Outros', emoji: 'receita' },
+]
+
+// Pessoal mantém as chaves antigas, para não perder o que já foi configurado
+const STORAGE_KEYS: Record<Conta, { despesa: string; receita: string }> = {
+  pessoal: { despesa: 'user_categories', receita: 'user_revenue_categories' },
+  didi_gas: { despesa: 'user_categories_didi_gas', receita: 'user_revenue_categories_didi_gas' },
+}
+
+const DEFAULTS: Record<Conta, { despesa: CategoryItem[]; receita: CategoryItem[] }> = {
+  pessoal: { despesa: DEFAULT_CATEGORIES, receita: DEFAULT_REVENUE_CATEGORIES },
+  didi_gas: { despesa: DEFAULT_DIDI_CATEGORIES, receita: DEFAULT_DIDI_REVENUE_CATEGORIES },
+}
+
+export function getCategoriesFor(conta: Conta, tipo: 'despesa' | 'receita'): CategoryItem[] {
+  const data = localStorage.getItem(STORAGE_KEYS[conta][tipo])
   if (data) {
     try {
       return migrateIcons(JSON.parse(data))
@@ -38,27 +72,41 @@ export function getStoredCategories(): CategoryItem[] {
       console.error('Erro ao ler categorias:', e)
     }
   }
-  return DEFAULT_CATEGORIES
+  return DEFAULTS[conta][tipo]
+}
+
+export function saveCategoriesFor(conta: Conta, tipo: 'despesa' | 'receita', categories: CategoryItem[]) {
+  localStorage.setItem(STORAGE_KEYS[conta][tipo], JSON.stringify(categories))
+}
+
+export function getStoredCategories(): CategoryItem[] {
+  return getCategoriesFor('pessoal', 'despesa')
 }
 
 export function saveCategories(categories: CategoryItem[]) {
-  localStorage.setItem('user_categories', JSON.stringify(categories))
+  saveCategoriesFor('pessoal', 'despesa', categories)
 }
 
 export function getStoredRevenueCategories(): CategoryItem[] {
-  const data = localStorage.getItem('user_revenue_categories')
-  if (data) {
-    try {
-      return migrateIcons(JSON.parse(data))
-    } catch (e) {
-      console.error('Erro ao ler categorias de receita:', e)
-    }
-  }
-  return DEFAULT_REVENUE_CATEGORIES
+  return getCategoriesFor('pessoal', 'receita')
 }
 
 export function saveRevenueCategories(categories: CategoryItem[]) {
-  localStorage.setItem('user_revenue_categories', JSON.stringify(categories))
+  saveCategoriesFor('pessoal', 'receita', categories)
+}
+
+/**
+ * Procura uma categoria pelo id, primeiro na conta indicada e depois na outra
+ * (assim o histórico e os gráficos acham o nome/ícone de qualquer lançamento).
+ */
+export function findCategory(catId: string, tipo: 'despesa' | 'receita', conta: Conta = 'pessoal'): CategoryItem | undefined {
+  const ordem: Conta[] = conta === 'pessoal' ? ['pessoal', 'didi_gas'] : ['didi_gas', 'pessoal']
+  const id = catId?.toLowerCase()
+  for (const c of ordem) {
+    const found = getCategoriesFor(c, tipo).find((x) => x.id === catId || x.id === id)
+    if (found) return found
+  }
+  return undefined
 }
 
 // ─── Descrições mais usadas por categoria ─────────────────────────────────────

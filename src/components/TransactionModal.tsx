@@ -2,25 +2,28 @@ import { useState, useEffect, useMemo } from 'react'
 import { addExpense } from '../services/expenses'
 import { addRevenue } from '../services/revenues'
 import { DatePickerModal } from './DatePickerModal'
-import { getStoredCategories, getStoredRevenueCategories, CategoryItem, getDescSuggestions, recordDescUsage } from '../services/categories'
-import type { ExpenseCategory } from '../types'
+import { getCategoriesFor, CategoryItem, getDescSuggestions, recordDescUsage } from '../services/categories'
+import { CONTAS, type Conta, type ExpenseCategory } from '../types'
 import { CategoryIcon } from './CategoryIcon'
 
 interface Props {
   isOpen: boolean
   defaultType?: 'despesa' | 'receita'
+  /** Conta já selecionada ao abrir (a que estiver filtrada na tela inicial) */
+  defaultConta?: Conta
   onClose: () => void
   onAdded: () => void
 }
 
-export function TransactionModal({ isOpen, defaultType = 'despesa', onClose, onAdded }: Props) {
+export function TransactionModal({ isOpen, defaultType = 'despesa', defaultConta = 'pessoal', onClose, onAdded }: Props) {
   const [type, setType] = useState<'despesa' | 'receita'>(defaultType)
+  const [conta, setConta] = useState<Conta>(defaultConta)
+  const [subcategoria, setSubcategoria] = useState<string>('')
   const [amountStr, setAmountStr] = useState('0')
   const [descricao, setDescricao] = useState('')
   
-  // Categorias Dinâmicas
-  const [expenseCategories, setExpenseCategories] = useState<CategoryItem[]>(getStoredCategories())
-  const [revenueCategories, setRevenueCategories] = useState<CategoryItem[]>(getStoredRevenueCategories())
+  // Categorias Dinâmicas (dependem da conta e do tipo)
+  const [categories, setCategories] = useState<CategoryItem[]>(() => getCategoriesFor(defaultConta, defaultType))
   const [categoria, setCategoria] = useState<string>('')
 
   const [dateMode, setDateMode] = useState<'hoje' | 'ontem' | 'outros'>('hoje')
@@ -29,33 +32,29 @@ export function TransactionModal({ isOpen, defaultType = 'despesa', onClose, onA
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState('')
 
-  const categories = type === 'despesa' ? expenseCategories : revenueCategories
+  const selectedCategory = categories.find((c) => c.id === categoria)
+  const subcategorias = selectedCategory?.subcategorias || []
+  const selectedSub = subcategorias.find((sc) => sc.id === subcategoria)
 
   // Sugestões de descrição para a categoria atual (deve vir ANTES de qualquer return condicional)
   const descSuggestions = useMemo(() => getDescSuggestions(categoria), [categoria])
 
+  // Ao abrir: volta para o tipo e a conta padrão
   useEffect(() => {
+    if (!isOpen) return
     setType(defaultType)
-    const storedExp = getStoredCategories()
-    const storedRev = getStoredRevenueCategories()
-    setExpenseCategories(storedExp)
-    setRevenueCategories(storedRev)
-    
-    // Seleciona a primeira categoria do tipo padrão
-    if (defaultType === 'despesa' && storedExp.length > 0) {
-      setCategoria(storedExp[0].id)
-    } else if (defaultType === 'receita' && storedRev.length > 0) {
-      setCategoria(storedRev[0].id)
-    }
-  }, [defaultType, isOpen])
+    setConta(defaultConta)
+  }, [defaultType, defaultConta, isOpen])
 
-  // Quando muda o tipo, atualiza a categoria selecionada
+  // Quando muda a conta ou o tipo, carrega as categorias certas e
+  // seleciona a primeira
   useEffect(() => {
-    const cats = type === 'despesa' ? expenseCategories : revenueCategories
-    if (cats.length > 0) {
-      setCategoria(cats[0].id)
-    }
-  }, [type])
+    const cats = getCategoriesFor(conta, type)
+    setCategories(cats)
+    setCategoria(cats[0]?.id || '')
+    setSubcategoria('')
+    setDescricao('')
+  }, [conta, type, isOpen])
 
   if (!isOpen) return null
 
@@ -118,17 +117,23 @@ export function TransactionModal({ isOpen, defaultType = 'despesa', onClose, onA
     setSaving(true)
     setSaveError('')
     try {
+      const extra = {
+        conta,
+        subcategoria: selectedSub?.id,
+        subcategoriaNome: selectedSub?.label,
+      }
       if (type === 'despesa') {
-        await addExpense((categoria || 'outros') as ExpenseCategory, val, descricao, 'app', customDate)
+        await addExpense((categoria || 'outros') as ExpenseCategory, val, descricao, 'app', customDate, extra)
         // Registra uso da descrição para sugestões futuras
         if (descricao.trim()) recordDescUsage(categoria || 'outros', descricao)
       } else {
-        await addRevenue(categoria || 'outros_receita', val, descricao, customDate)
+        await addRevenue(categoria || 'outros_receita', val, descricao, customDate, extra)
         if (descricao.trim()) recordDescUsage(categoria || 'outros_receita', descricao)
       }
       // Limpa formulário
       setAmountStr('0')
       setDescricao('')
+      setSubcategoria('')
       setDateMode('hoje')
       setCustomDate(new Date())
       onAdded()
@@ -179,6 +184,22 @@ export function TransactionModal({ isOpen, defaultType = 'despesa', onClose, onA
 
           {/* Campos do Formulário */}
           <div className="dark-form-body">
+            {/* Pessoal ou Didi Gás */}
+            <div className="conta-toggle" role="radiogroup" aria-label="Para qual conta vai o registro">
+              {CONTAS.map((c) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={conta === c.id}
+                  className={`conta-toggle-btn ${conta === c.id ? (isDespesa ? 'active-red' : 'active-green') : ''}`}
+                  onClick={() => setConta(c.id)}
+                >
+                  {c.label}
+                </button>
+              ))}
+            </div>
+
             {/* Seletor de Data */}
             <div className="dark-input-row">
               <span className="row-icon">📅</span>
@@ -223,7 +244,7 @@ export function TransactionModal({ isOpen, defaultType = 'despesa', onClose, onA
                     key={c.id}
                     type="button"
                     className={`dark-cat-pill ${categoria === c.id ? 'active' : ''}`}
-                    onClick={() => { setCategoria(c.id); setDescricao('') }}
+                    onClick={() => { setCategoria(c.id); setSubcategoria(''); setDescricao('') }}
                   >
                     <CategoryIcon name={c.emoji} size={14} />
                     <span>{c.label}</span>
@@ -231,6 +252,33 @@ export function TransactionModal({ isOpen, defaultType = 'despesa', onClose, onA
                 ))}
               </div>
             </div>
+
+            {/* Subcategorias da categoria escolhida (opcional) */}
+            {subcategorias.length > 0 && (
+              <div className="dark-input-row category-row" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: 6 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <span className="row-icon">↳</span>
+                  <span style={{ fontSize: 13, color: 'var(--color-muted)', fontWeight: 600 }}>
+                    Subcategoria
+                  </span>
+                </div>
+                <div className="dark-category-pills" style={{ width: '100%', marginTop: 4 }}>
+                  {subcategorias.map((sc) => (
+                    <button
+                      key={sc.id}
+                      type="button"
+                      className={`dark-cat-pill ${subcategoria === sc.id ? 'active' : ''}`}
+                      onClick={() => setSubcategoria(subcategoria === sc.id ? '' : sc.id)}
+                    >
+                      <span>{sc.label}</span>
+                    </button>
+                  ))}
+                </div>
+                {selectedSub?.descricao && (
+                  <p className="subcat-hint">{selectedSub.descricao}</p>
+                )}
+              </div>
+            )}
 
             {/* Descrição — com chips de sugestão baseados na categoria */}
             <div className="dark-input-row" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: 6 }}>

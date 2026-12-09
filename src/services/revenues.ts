@@ -9,7 +9,7 @@ import {
   onSnapshot,
 } from 'firebase/firestore'
 import { db, REVENUES_COLLECTION } from '../firebase'
-import type { Revenue } from '../types'
+import type { Conta, Revenue } from '../types'
 
 function dateKey(date: Date) {
   const year = date.getFullYear()
@@ -29,13 +29,14 @@ export async function syncDailyRevenue(lucro: number, quantidadeVendas: number, 
   const atual = await getDoc(ref)
   if (atual.exists()) {
     const d = atual.data() as any
-    if (d.valor === lucro && d.descricao === descricao) return
+    if (d.valor === lucro && d.descricao === descricao && d.conta === 'didi_gas') return
   }
 
   await setDoc(ref, {
     categoria: 'venda_gas',
     valor: lucro,
     descricao,
+    conta: 'didi_gas',
     origem: 'auto',
     createdAt: Timestamp.fromDate(date),
   })
@@ -45,7 +46,8 @@ export async function addRevenue(
   categoria: string,
   valor: number,
   descricao: string,
-  customDate?: Date
+  customDate?: Date,
+  extra: { conta?: Conta; subcategoria?: string; subcategoriaNome?: string } = {}
 ) {
   const safeDate =
     customDate && customDate instanceof Date && !isNaN(customDate.getTime())
@@ -56,6 +58,8 @@ export async function addRevenue(
     categoria: categoria || 'outros',
     valor,
     descricao: descricao || '',
+    conta: extra.conta || 'pessoal',
+    ...(extra.subcategoria ? { subcategoria: extra.subcategoria, subcategoriaNome: extra.subcategoriaNome || '' } : {}),
     origem: 'app',
     createdAt: Timestamp.fromDate(safeDate),
   })

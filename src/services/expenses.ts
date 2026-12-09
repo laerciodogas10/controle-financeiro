@@ -9,19 +9,22 @@ import {
   onSnapshot,
 } from 'firebase/firestore'
 import { db, EXPENSES_COLLECTION } from '../firebase'
-import type { Expense, ExpenseCategory } from '../types'
+import type { Conta, Expense, ExpenseCategory } from '../types'
 
 export async function addExpense(
   categoria: ExpenseCategory,
   valor: number,
   descricao: string,
   origem: 'app' | 'whatsapp' = 'app',
-  customDate?: Date
+  customDate?: Date,
+  extra: { conta?: Conta; subcategoria?: string; subcategoriaNome?: string } = {}
 ) {
   await addDoc(collection(db, EXPENSES_COLLECTION), {
     categoria,
     valor,
     descricao: descricao || '',
+    conta: extra.conta || 'pessoal',
+    ...(extra.subcategoria ? { subcategoria: extra.subcategoria, subcategoriaNome: extra.subcategoriaNome || '' } : {}),
     origem,
     createdAt: customDate ? Timestamp.fromDate(customDate) : Timestamp.now(),
   })
