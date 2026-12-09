@@ -13,7 +13,60 @@ import { getFirestore, Timestamp } from 'firebase-admin/firestore'
 
 const MCP_TOKEN = process.env.MCP_TOKEN || ''
 const EXPENSES_COLLECTION = 'despesas'
-const CATEGORIAS_PADRAO = ['mercado', 'energia', 'agua', 'gasolina', 'outros']
+
+// Contas do app: finanças pessoais ou da empresa (Didi Gás)
+type Conta = 'pessoal' | 'didi_gas'
+const CONTAS: Conta[] = ['pessoal', 'didi_gas']
+const NOME_CONTA: Record<Conta, string> = { pessoal: 'Pessoal', didi_gas: 'Didi Gás' }
+
+// Mesmas categorias padrão do app (src/services/categories.ts). O id é o que
+// fica gravado; assim o app mostra o nome e o ícone certos.
+const CATEGORIAS: Record<Conta, { id: string; label: string }[]> = {
+  pessoal: [
+    { id: 'mercado', label: 'Mercado' },
+    { id: 'energia', label: 'Energia' },
+    { id: 'agua', label: 'Água' },
+    { id: 'gasolina', label: 'Gasolina' },
+    { id: 'outros', label: 'Outros' },
+  ],
+  didi_gas: [
+    { id: 'didi_compra_gas', label: 'Compra de Gás' },
+    { id: 'didi_combustivel', label: 'Combustível' },
+    { id: 'didi_funcionario', label: 'Funcionário' },
+    { id: 'didi_manutencao', label: 'Manutenção' },
+    { id: 'didi_outros', label: 'Outros' },
+  ],
+}
+
+const normalizar = (t: string) =>
+  t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase().replace(/[\s-]+/g, '_')
+
+/** Aceita o id ou o nome da categoria (com ou sem acento) e devolve o id. */
+function resolverCategoria(conta: Conta, texto: string): string {
+  const alvo = normalizar(texto)
+  if (!alvo) return conta === 'didi_gas' ? 'didi_outros' : 'outros'
+  for (const c of CATEGORIAS[conta]) {
+    const semPrefixo = c.id.replace(/^didi_/, '')
+    if (alvo === c.id || alvo === semPrefixo || alvo === normalizar(c.label)) return c.id
+  }
+  // Categoria criada pelo usuário no app: grava o texto como veio
+  return texto.trim().toLowerCase()
+}
+
+function lerConta(v: unknown, padrao: Conta | null): Conta | null {
+  if (v === undefined || v === null || v === '') return padrao
+  const n = normalizar(String(v)).replace(/_/g, '')
+  if (n === 'pessoal') return 'pessoal'
+  if (n === 'didigas' || n === 'didi' || n === 'empresa' || n === 'gas') return 'didi_gas'
+  throw new ErroDeEntrada('"conta" deve ser "pessoal" ou "didi_gas".')
+}
+
+/** Lançamentos antigos sem o campo contam como Pessoal (igual ao app). */
+function contaDoDoc(x: any): Conta {
+  return x.conta === 'didi_gas' ? 'didi_gas' : 'pessoal'
+}
+
+const listaCategorias = (conta: Conta) => CATEGORIAS[conta].map((c) => `${c.id} (${c.label})`).join(', ')
 const PROTOCOLOS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05']
 
 if (!getApps().length) {
@@ -66,13 +119,19 @@ const TOOLS = [
     title: 'Registrar despesa',
     description:
       'Registra uma despesa no app de finanças. Use uma chamada por despesa. ' +
-      `Categorias usuais: ${CATEGORIAS_PADRAO.join(', ')} (use "outros" se não encaixar). ` +
+      'Primeiro decida a conta: "pessoal" (gastos da casa/família) ou "didi_gas" (gastos da empresa de gás). ' +
+      'Se não estiver claro, pergunte ao usuário. ' +
+      `Categorias da conta pessoal: ${listaCategorias('pessoal')}. ` +
+      `Categorias da conta didi_gas: ${listaCategorias('didi_gas')}. ` +
+      'Use "outros"/"didi_outros" se não encaixar. A subcategoria é opcional (texto livre, ex: "P13"). ' +
       'Se o usuário não disser a data, omita "data" para usar hoje.',
     inputSchema: {
       type: 'object',
       properties: {
         valor: { type: 'number', description: 'Valor em reais, ex: 150.5' },
-        categoria: { type: 'string', description: 'Categoria em minúsculas, ex: gasolina' },
+        conta: { type: 'string', enum: CONTAS, description: 'pessoal ou didi_gas (padrão: pessoal)' },
+        categoria: { type: 'string', description: 'id ou nome da categoria da conta, ex: gasolina, didi_compra_gas' },
+        subcategoria: { type: 'string', description: 'Subcategoria opcional, ex: P13' },
         descricao: { type: 'string', description: 'Descrição curta, ex: posto shell' },
         data: { type: 'string', description: 'Data no formato YYYY-MM-DD (opcional, padrão hoje)' },
       },
@@ -91,6 +150,7 @@ const TOOLS = [
       properties: {
         inicio: { type: 'string', description: 'Data inicial YYYY-MM-DD (inclusiva)' },
         fim: { type: 'string', description: 'Data final YYYY-MM-DD (inclusiva)' },
+        conta: { type: 'string', enum: CONTAS, description: 'Filtrar por conta: pessoal ou didi_gas (opcional; padrão: as duas)' },
         categoria: { type: 'string', description: 'Filtrar por categoria (opcional)' },
         limite: { type: 'number', description: 'Máximo de itens (padrão 50, máx 200)' },
       },
@@ -100,11 +160,12 @@ const TOOLS = [
   {
     name: 'resumo_despesas',
     title: 'Resumo de despesas do mês',
-    description: 'Total gasto no mês e total por categoria.',
+    description: 'Total gasto no mês, total por conta (pessoal / didi_gas) e total por categoria.',
     inputSchema: {
       type: 'object',
       properties: {
         mes: { type: 'string', description: 'Mês no formato YYYY-MM (padrão: mês atual)' },
+        conta: { type: 'string', enum: CONTAS, description: 'Só uma conta: pessoal ou didi_gas (opcional; padrão: as duas)' },
       },
     },
     annotations: { readOnlyHint: true },
@@ -137,6 +198,8 @@ async function carregarPeriodo(inicioMs: number, fimMs: number) {
         categoria: String(x.categoria ?? ''),
         valor: Number(x.valor) || 0,
         descricao: String(x.descricao ?? ''),
+        conta: contaDoDoc(x),
+        subcategoria: String(x.subcategoriaNome ?? ''),
         origem: String(x.origem ?? ''),
       }
     })
@@ -157,7 +220,9 @@ async function chamarFerramenta(nome: string, args: any): Promise<string> {
       const valor = Number(args.valor)
       if (!isFinite(valor) || valor <= 0) throw new ErroDeEntrada('"valor" deve ser um número maior que zero.')
       if (valor > 1_000_000) throw new ErroDeEntrada('"valor" grande demais; confira com o usuário.')
-      const categoria = String(args.categoria || '').trim().toLowerCase() || 'outros'
+      const conta = lerConta(args.conta, 'pessoal')!
+      const categoria = resolverCategoria(conta, String(args.categoria || ''))
+      const subcategoria = String(args.subcategoria || '').trim().slice(0, 60)
       const descricao = String(args.descricao || '').trim().slice(0, 200)
       let createdAt = Timestamp.now()
       let data = hojeISO()
@@ -171,10 +236,14 @@ async function chamarFerramenta(nome: string, args: any): Promise<string> {
         categoria,
         valor: Math.round(valor * 100) / 100,
         descricao,
+        conta,
+        ...(subcategoria ? { subcategoria: '', subcategoriaNome: subcategoria } : {}),
         origem: 'claude',
         createdAt,
       })
-      return `Despesa registrada (id ${ref.id}): ${categoria} · ${brl(valor)}` +
+      const nomeCat = CATEGORIAS[conta].find((c) => c.id === categoria)?.label || categoria
+      return `Despesa registrada (id ${ref.id}) em ${NOME_CONTA[conta]}: ${nomeCat}` +
+        `${subcategoria ? ` › ${subcategoria}` : ''} · ${brl(valor)}` +
         `${descricao ? ` · ${descricao}` : ''} · ${data.split('-').reverse().join('/')}`
     }
 
@@ -185,10 +254,16 @@ async function chamarFerramenta(nome: string, args: any): Promise<string> {
       if (!isoValido(inicio) || !isoValido(fim)) throw new ErroDeEntrada('Datas devem estar no formato YYYY-MM-DD.')
       const limite = Math.min(Math.max(Number(args.limite) || 50, 1), 200)
       let itens = await carregarPeriodo(inicioDoDia(inicio), inicioDoDia(fim) + 86400_000)
-      if (args.categoria) itens = itens.filter((d) => d.categoria === String(args.categoria).toLowerCase())
+      const contaFiltro = lerConta(args.conta, null)
+      if (contaFiltro) itens = itens.filter((d) => d.conta === contaFiltro)
+      if (args.categoria) {
+        const alvo = String(args.categoria)
+        itens = itens.filter((d) => d.categoria === resolverCategoria(d.conta, alvo))
+      }
       const total = itens.reduce((s, d) => s + d.valor, 0)
       return JSON.stringify({
         periodo: { inicio, fim },
+        conta: contaFiltro || 'todas',
         quantidade: itens.length,
         total: Math.round(total * 100) / 100,
         despesas: itens.slice(0, limite).map(({ ms, ...d }) => d),
@@ -199,14 +274,24 @@ async function chamarFerramenta(nome: string, args: any): Promise<string> {
       const mes = args.mes || hojeISO().slice(0, 7)
       if (typeof mes !== 'string' || !/^\d{4}-(0[1-9]|1[0-2])$/.test(mes)) throw new ErroDeEntrada('"mes" deve estar no formato YYYY-MM.')
       const { inicio, fim } = intervaloDoMes(mes)
-      const itens = await carregarPeriodo(inicio, fim)
+      const contaFiltro = lerConta(args.conta, null)
+      let itens = await carregarPeriodo(inicio, fim)
+      if (contaFiltro) itens = itens.filter((d) => d.conta === contaFiltro)
+      const r2 = (v: number) => Math.round(v * 100) / 100
+      const porConta: Record<string, number> = {}
       const porCategoria: Record<string, number> = {}
-      for (const d of itens) porCategoria[d.categoria] = (porCategoria[d.categoria] || 0) + d.valor
+      for (const d of itens) {
+        porConta[d.conta] = (porConta[d.conta] || 0) + d.valor
+        const chave = contaFiltro ? d.categoria : `${d.conta}:${d.categoria}`
+        porCategoria[chave] = (porCategoria[chave] || 0) + d.valor
+      }
       const total = itens.reduce((s, d) => s + d.valor, 0)
       return JSON.stringify({
         mes,
+        conta: contaFiltro || 'todas',
         quantidade: itens.length,
-        total: Math.round(total * 100) / 100,
+        total: r2(total),
+        porConta: Object.fromEntries(Object.entries(porConta).map(([k, v]) => [k, r2(v)])),
         porCategoria: Object.fromEntries(
           Object.entries(porCategoria)
             .sort((a, b) => b[1] - a[1])
@@ -223,7 +308,7 @@ async function chamarFerramenta(nome: string, args: any): Promise<string> {
       if (!doc.exists) throw new ErroDeEntrada(`Despesa ${id} não encontrada.`)
       const x = doc.data()!
       await ref.delete()
-      return `Despesa excluída: ${x.categoria} · ${brl(Number(x.valor) || 0)}${x.descricao ? ` · ${x.descricao}` : ''}`
+      return `Despesa excluída (${NOME_CONTA[contaDoDoc(x)]}): ${x.categoria} · ${brl(Number(x.valor) || 0)}${x.descricao ? ` · ${x.descricao}` : ''}`
     }
 
     default:
@@ -249,10 +334,12 @@ async function processar(msg: any): Promise<any | null> {
       return ok({
         protocolVersion: PROTOCOLOS.includes(pedida) ? pedida : PROTOCOLOS[0],
         capabilities: { tools: { listChanged: false } },
-        serverInfo: { name: 'financas-despesas', title: 'Finanças – Despesas', version: '1.0.0' },
+        serverInfo: { name: 'financas-despesas', title: 'Finanças – Despesas', version: '1.1.0' },
         instructions:
-          'Ferramentas do app de finanças pessoal. Valores em reais (BRL), datas no fuso America/Fortaleza. ' +
-          'Ao registrar, confirme ao usuário o que foi salvo.',
+          'Ferramentas do app de finanças. O app separa duas contas: "pessoal" (casa/família) e ' +
+          '"didi_gas" (empresa de gás), cada uma com suas categorias. Ao registrar, escolha a conta ' +
+          '(pergunte se não estiver claro). Valores em reais (BRL), datas no fuso America/Fortaleza. ' +
+          'Ao registrar, confirme ao usuário o que foi salvo e em qual conta.',
       })
     }
     case 'ping':
