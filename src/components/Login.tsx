@@ -30,7 +30,7 @@ export function Login() {
   return (
     <div style={{ minHeight: '100vh', background: 'var(--color-canvas)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
       <div style={{ width: '100%', maxWidth: 360, background: 'var(--color-surface)', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-card)', boxShadow: 'var(--shadow-card)', padding: 24 }}>
-        <h2 style={{ fontSize: 24, fontWeight: 700, color: 'var(--color-ink)', marginBottom: 4 }}>Entrar</h2>
+        <h2 style={{ fontSize: 24, fontWeight: 600, color: 'var(--color-ink)', marginBottom: 4 }}>Entrar</h2>
         <p style={{ color: 'var(--color-muted)', fontSize: 14, marginBottom: 20 }}>
           Use a mesma conta que você já usa no Didi Gás.
         </p>

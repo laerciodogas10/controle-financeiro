@@ -22,7 +22,7 @@ const tabStyle = (active: boolean): React.CSSProperties => ({
   border: 'none',
   padding: '8px 12px',
   borderRadius: 10,
-  fontWeight: 700,
+  fontWeight: 600,
   fontSize: 13,
   cursor: 'pointer',
   transition: 'all 0.2s',
@@ -172,8 +172,8 @@ export function SettingsModal({
       <div className="dark-modal-container" onClick={(e) => e.stopPropagation()}>
         {/* Header */}
         <div className="dark-modal-topbar">
-          <h3 style={{ color: 'var(--color-ink)', fontSize: 18, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 6 }}>
-            ⚙️ Definições
+          <h3 style={{ color: 'var(--color-ink)', fontSize: 18, fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6 }}>
+            Definições
           </h3>
           <button className="dark-cancel-link" onClick={onClose}>
             Fechar
@@ -197,10 +197,10 @@ export function SettingsModal({
         {/* Tabs */}
         <div style={tabsBox}>
           <button type="button" style={tabStyle(activeTab === 'saldo')} onClick={() => setActiveTab('saldo')}>
-            💰 Saldo
+            Saldo
           </button>
           <button type="button" style={tabStyle(activeTab === 'categorias')} onClick={() => setActiveTab('categorias')}>
-            🏷️ Categorias
+            Categorias
           </button>
         </div>
 
@@ -208,7 +208,7 @@ export function SettingsModal({
         {activeTab === 'saldo' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14, padding: '4px 0' }}>
             <div style={{ background: 'var(--color-surface-muted)', padding: 16, borderRadius: 16, border: '1px solid var(--color-border)', display: 'flex', flexDirection: 'column', gap: 8 }}>
-              <span style={{ color: 'var(--color-ink)', fontWeight: 700, fontSize: 14 }}>🔴 Zerar Saldo · {contaLabel}</span>
+              <span style={{ color: 'var(--color-ink)', fontWeight: 600, fontSize: 14 }}>Zerar saldo · {contaLabel}</span>
               <p style={{ color: 'var(--color-muted)', fontSize: 13, margin: 0 }}>
                 Redefinir o saldo de <strong>{contaLabel}</strong> para <strong>R$ 0,00</strong>.
               </p>
@@ -223,7 +223,7 @@ export function SettingsModal({
             </div>
 
             <form onSubmit={handleCustomSet} style={{ background: 'var(--color-surface-muted)', padding: 16, borderRadius: 16, border: '1px solid var(--color-border)', display: 'flex', flexDirection: 'column', gap: 10 }}>
-              <span style={{ color: 'var(--color-ink)', fontWeight: 700, fontSize: 14 }}>✏️ Definir Saldo Atual · {contaLabel}</span>
+              <span style={{ color: 'var(--color-ink)', fontWeight: 600, fontSize: 14 }}>Definir saldo atual · {contaLabel}</span>
               <p style={{ color: 'var(--color-muted)', fontSize: 13, margin: 0 }}>
                 Digite o valor que deseja definir como saldo de {contaLabel}:
               </p>

@@ -3,6 +3,7 @@ import { addExpense } from '../services/expenses'
 import { getStoredCategories } from '../services/categories'
 import type { ExpenseCategory } from '../types'
 import { CategoryIcon } from './CategoryIcon'
+import { IconPlayerStopFilled, IconCalendar, IconPencil, IconTag, IconCash, IconMicrophone, IconAlertTriangle, IconTrash } from '@tabler/icons-react'
 
 // ─── Tipos ────────────────────────────────────────────────────────────────────
 interface DespesaExtracted {
@@ -247,8 +248,8 @@ export function AudioExpenseModal({ isOpen, onClose, onAdded }: Props) {
           <button className="dark-cancel-link" onClick={onClose}>
             Cancelar
           </button>
-          <span style={{ fontWeight: 700, fontSize: 15, color: 'var(--color-ink)' }}>
-            🎙️ Despesa por Áudio
+          <span style={{ fontWeight: 600, fontSize: 15, color: 'var(--color-ink)' }}>
+            Despesa por áudio
           </span>
           <div style={{ width: 60 }} /> {/* spacer */}
         </div>
@@ -268,7 +269,7 @@ export function AudioExpenseModal({ isOpen, onClose, onAdded }: Props) {
               onClick={startRecording}
               aria-label="Iniciar gravação"
             >
-              <span className="mic-icon">🎙️</span>
+              <span className="mic-icon"><IconMicrophone size={36} stroke={1.5} /></span>
             </button>
             <p className="audio-sub">Toque para gravar</p>
           </div>
@@ -310,7 +311,7 @@ export function AudioExpenseModal({ isOpen, onClose, onAdded }: Props) {
                 aria-label="Parar gravação"
                 style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%,-50%)' }}
               >
-                <span className="mic-icon">⏹</span>
+                <span className="mic-icon"><IconPlayerStopFilled size={32} /></span>
               </button>
             </div>
 
@@ -335,7 +336,7 @@ export function AudioExpenseModal({ isOpen, onClose, onAdded }: Props) {
         {stage === 'error' && (
           <div className="audio-stage-idle">
             <div className="mic-button mic-error" aria-label="Erro">
-              <span className="mic-icon">⚠️</span>
+              <span className="mic-icon"><IconAlertTriangle size={36} stroke={1.5} /></span>
             </div>
             <p className="audio-error-msg" style={{ marginTop: 16 }}>
               {globalError}
@@ -385,7 +386,7 @@ export function AudioExpenseModal({ isOpen, onClose, onAdded }: Props) {
                 onClick={() => { setStage('idle'); setDespesas([]) }}
                 disabled={stage === 'saving'}
               >
-                ↩ Regravar
+                Regravar
               </button>
               <button
                 type="button"
@@ -424,7 +425,7 @@ function DespesaCard({ despesa, index, total, categories, onChange, onRemove }: 
     <div className="audio-expense-card">
       {/* Cabeçalho do cartão */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-        <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--color-muted)' }}>
+        <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--color-muted)' }}>
           {total > 1 ? `Despesa ${index + 1}` : 'Despesa'}
         </span>
         {total > 1 && (
@@ -434,14 +435,14 @@ function DespesaCard({ despesa, index, total, categories, onChange, onRemove }: 
             onClick={() => onRemove(index)}
             title="Remover esta despesa"
           >
-            🗑️
+            <IconTrash size={16} stroke={1.5} />
           </button>
         )}
       </div>
 
       {/* Valor */}
       <div className="dark-input-row" style={{ marginBottom: 8 }}>
-        <span className="row-icon">💰</span>
+        <span className="row-icon"><IconCash size={18} stroke={1.5} /></span>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, flex: 1 }}>
           <span style={{ color: 'var(--color-muted)', fontWeight: 600 }}>R$</span>
           <input
@@ -451,14 +452,14 @@ function DespesaCard({ despesa, index, total, categories, onChange, onRemove }: 
             className="dark-text-input"
             value={despesa.valor || ''}
             onChange={(e) => onChange(index, 'valor', parseFloat(e.target.value) || 0)}
-            style={{ fontWeight: 700, fontSize: 18 }}
+            style={{ fontWeight: 600, fontSize: 18 }}
           />
         </div>
       </div>
 
       {/* Descrição */}
       <div className="dark-input-row" style={{ marginBottom: 8 }}>
-        <span className="row-icon">✏️</span>
+        <span className="row-icon"><IconPencil size={18} stroke={1.5} /></span>
         <input
           type="text"
           className="dark-text-input"
@@ -470,7 +471,7 @@ function DespesaCard({ despesa, index, total, categories, onChange, onRemove }: 
 
       {/* Data */}
       <div className="dark-input-row" style={{ marginBottom: 10 }}>
-        <span className="row-icon">📅</span>
+        <span className="row-icon"><IconCalendar size={18} stroke={1.5} /></span>
         <input
           type="date"
           className="dark-text-input"
@@ -484,7 +485,7 @@ function DespesaCard({ despesa, index, total, categories, onChange, onRemove }: 
       {/* Categorias */}
       <div className="dark-input-row" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: 8 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <span className="row-icon">🏷️</span>
+          <span className="row-icon"><IconTag size={18} stroke={1.5} /></span>
           <span style={{ fontSize: 12, color: 'var(--color-muted)', fontWeight: 600 }}>Categoria</span>
         </div>
         <div className="dark-category-pills" style={{ width: '100%' }}>

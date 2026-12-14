@@ -153,7 +153,7 @@ export function CategoryEditModal({ isOpen, onClose, onUpdated }: Props) {
     <div className="dark-modal-overlay" onClick={onClose}>
       <div className="dark-modal-container" onClick={(e) => e.stopPropagation()}>
         <div className="dark-modal-topbar">
-          <h3 style={{ color: 'var(--color-ink)', fontSize: 18, fontWeight: 700 }}>
+          <h3 style={{ color: 'var(--color-ink)', fontSize: 18, fontWeight: 600 }}>
             Categorias
           </h3>
           <button className="dark-cancel-link" onClick={onClose}>

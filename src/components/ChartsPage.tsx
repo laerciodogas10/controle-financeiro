@@ -50,19 +50,9 @@ function getCategoryMeta(catId: string, tipo: 'despesa' | 'receita') {
   return { id: catId, label: catId, emoji: tipo === 'receita' ? 'receita' : 'outros' }
 }
 
-const PALETTE = [
-  '#5FC11A', // Primary green
-  '#4F7AAA', // Blue
-  '#3A5026', // Forest
-  '#F2A93B', // Amber
-  '#FD2C22', // Danger red
-  '#9BCF6B', // Light green
-  '#7FA3CC', // Light blue
-  '#8A6FB3', // Purple
-  '#2E8F83', // Teal
-  '#C97B4A', // Clay
-  '#A3AE9F', // Neutral
-]
+// Uma cor lidera (o verde da marca), as outras são tons calmos
+// só pra separar as categorias.
+const PALETTE = ['#5FC11A', '#26341b', '#8aa86e', '#c2a04a', '#6b7487', '#a3785a', '#c3d4ae', '#9c9c95', '#4b5565', '#d6d6d0', '#52524e']
 
 export function ChartsPage({ transactions }: ChartsPageProps) {
   const [period, setPeriod] = useState<PeriodFilter>('month')
@@ -192,10 +182,10 @@ export function ChartsPage({ transactions }: ChartsPageProps) {
         display: false,
       },
       tooltip: {
-        backgroundColor: '#040503',
+        backgroundColor: '#1a1a18',
         titleColor: '#FFFFFF',
-        bodyColor: '#E7EBE5',
-        borderColor: '#040503',
+        bodyColor: '#e6e6e2',
+        borderColor: '#1a1a18',
         borderWidth: 1,
         padding: 10,
         cornerRadius: 8,
@@ -232,10 +222,10 @@ export function ChartsPage({ transactions }: ChartsPageProps) {
         display: false,
       },
       tooltip: {
-        backgroundColor: '#040503',
+        backgroundColor: '#1a1a18',
         titleColor: '#FFFFFF',
-        bodyColor: '#E7EBE5',
-        borderColor: '#040503',
+        bodyColor: '#e6e6e2',
+        borderColor: '#1a1a18',
         borderWidth: 1,
         padding: 10,
         cornerRadius: 8,
@@ -250,21 +240,21 @@ export function ChartsPage({ transactions }: ChartsPageProps) {
           display: false,
         },
         ticks: {
-          color: '#687169',
+          color: '#75756f',
           font: {
-            family: "Inter, system-ui, sans-serif",
+            family: "JetBrains Mono, ui-monospace, monospace",
             size: 11,
           },
         },
       },
       y: {
         grid: {
-          color: '#EEF1EC',
+          color: '#efefec',
         },
         ticks: {
-          color: '#687169',
+          color: '#75756f',
           font: {
-            family: "Inter, system-ui, sans-serif",
+            family: "JetBrains Mono, ui-monospace, monospace",
             size: 11,
           },
           callback: (val: any) => 'R$ ' + val,
@@ -323,7 +313,7 @@ export function ChartsPage({ transactions }: ChartsPageProps) {
       {
         label: 'Despesas',
         data: dailyData.despesas,
-        backgroundColor: '#FD2C22',
+        backgroundColor: '#9c9c95',
         borderRadius: 4,
       },
     ],
@@ -337,7 +327,7 @@ export function ChartsPage({ transactions }: ChartsPageProps) {
         display: true,
         position: 'top' as const,
         labels: {
-          color: '#040503',
+          color: '#1a1a18',
           boxWidth: 12,
           font: {
             family: "Inter, system-ui, sans-serif",
@@ -346,10 +336,10 @@ export function ChartsPage({ transactions }: ChartsPageProps) {
         },
       },
       tooltip: {
-        backgroundColor: '#040503',
+        backgroundColor: '#1a1a18',
         titleColor: '#FFFFFF',
-        bodyColor: '#E7EBE5',
-        borderColor: '#040503',
+        bodyColor: '#e6e6e2',
+        borderColor: '#1a1a18',
         borderWidth: 1,
         padding: 10,
         cornerRadius: 8,
@@ -364,21 +354,21 @@ export function ChartsPage({ transactions }: ChartsPageProps) {
           display: false,
         },
         ticks: {
-          color: '#687169',
+          color: '#75756f',
           font: {
-            family: "Inter, system-ui, sans-serif",
+            family: "JetBrains Mono, ui-monospace, monospace",
             size: 11,
           },
         },
       },
       y: {
         grid: {
-          color: '#EEF1EC',
+          color: '#efefec',
         },
         ticks: {
-          color: '#687169',
+          color: '#75756f',
           font: {
-            family: "Inter, system-ui, sans-serif",
+            family: "JetBrains Mono, ui-monospace, monospace",
             size: 11,
           },
           callback: (val: any) => 'R$ ' + val,
@@ -396,21 +386,21 @@ export function ChartsPage({ transactions }: ChartsPageProps) {
           className={`period-pill ${period === 'month' ? 'active' : ''}`}
           onClick={() => setPeriod('month')}
         >
-          Este Mês
+          Este mês
         </button>
         <button
           type="button"
           className={`period-pill ${period === '7d' ? 'active' : ''}`}
           onClick={() => setPeriod('7d')}
         >
-          7 Dias
+          7 dias
         </button>
         <button
           type="button"
           className={`period-pill ${period === '30d' ? 'active' : ''}`}
           onClick={() => setPeriod('30d')}
         >
-          30 Dias
+          30 dias
         </button>
         <button
           type="button"
@@ -443,8 +433,8 @@ export function ChartsPage({ transactions }: ChartsPageProps) {
       <div className="chart-card">
         <div className="chart-card-header">
           <div>
-            <h3 className="chart-title">Distribuição por Categoria</h3>
-            <span className="chart-subtitle">Gráfico de rosca</span>
+            <h3 className="chart-title">Distribuição por categoria</h3>
+            <span className="chart-subtitle">Quanto cada categoria pesa</span>
           </div>
 
           {/* Toggle Despesas / Receitas */}
@@ -533,9 +523,9 @@ export function ChartsPage({ transactions }: ChartsPageProps) {
       <div className="chart-card">
         <div className="chart-card-header">
           <div>
-            <h3 className="chart-title">Comparativo por Categoria</h3>
+            <h3 className="chart-title">Comparativo por categoria</h3>
             <span className="chart-subtitle">
-              Gráfico de barras ({categoryType === 'despesa' ? 'Despesas' : 'Receitas'})
+              Por valor ({categoryType === 'despesa' ? 'Despesas' : 'Receitas'})
             </span>
           </div>
         </div>
@@ -555,8 +545,8 @@ export function ChartsPage({ transactions }: ChartsPageProps) {
       <div className="chart-card">
         <div className="chart-card-header">
           <div>
-            <h3 className="chart-title">Evolução Diária</h3>
-            <span className="chart-subtitle">Gráfico de barras por dia</span>
+            <h3 className="chart-title">Evolução diária</h3>
+            <span className="chart-subtitle">Receitas e despesas, dia a dia</span>
           </div>
         </div>
 

@@ -1,5 +1,8 @@
 import { useEffect, useState, useCallback } from 'react'
-import { IconEye, IconEyeOff } from '@tabler/icons-react'
+import {
+  IconEye, IconEyeOff, IconChevronDown, IconChevronLeft, IconChevronRight, IconSettings, IconRefresh,
+  IconLogout, IconPlus, IconMinus, IconTrash, IconHome, IconChartPie,
+} from '@tabler/icons-react'
 import { onAuthStateChanged, signOut, type User } from 'firebase/auth'
 import { auth } from './firebase'
 import { Login } from './components/Login'
@@ -52,6 +55,12 @@ function formatDate(dateObj: any) {
   if (!ms) return ''
   const d = new Date(ms)
   return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
+}
+
+function formatTime(dateObj: any) {
+  const ms = getDateMs(dateObj)
+  if (!ms) return ''
+  return new Date(ms).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
 }
 
 function isSameDay(a: Date, b: Date) {
@@ -325,50 +334,46 @@ export default function App() {
   return (
     <div className="app-container">
       <header className="top-bar">
-        <div className="user-profile">
-          <div className="avatar">
-            L
-          </div>
-          <div className="user-info">
-            <span className="greeting">Bem-vindo(a)</span>
-            <span className="user-name">Láercio</span>
-          </div>
-        </div>
+        <button
+          type="button"
+          className="month-title"
+          onClick={() => setIsMonthPickerOpen(true)}
+          title="Selecionar mês"
+        >
+          {capitalizedMonth}{selectedYear !== new Date().getFullYear() ? ` ${selectedYear}` : ''}
+          <IconChevronDown size={18} stroke={1.5} />
+        </button>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div className="top-actions">
           <button
             type="button"
-            className="month-selector"
-            title="Definições (Saldo & Categorias)"
+            className="icon-btn"
+            title="Definições"
+            aria-label="Definições"
             onClick={() => setIsSettingsOpen(true)}
           >
-            <span>⚙️ Definições</span>
+            <IconSettings size={20} stroke={1.5} />
           </button>
 
           <button
             type="button"
-            className="month-selector"
-            onClick={() => setIsMonthPickerOpen(true)}
-            title="Selecionar mês"
-          >
-            <span>{capitalizedMonth} {selectedYear !== new Date().getFullYear() ? selectedYear : ''}</span>
-            <span style={{ fontSize: 10 }}>▼</span>
-          </button>
-
-          <button
-            type="button"
-            className="logout-btn"
+            className="icon-btn"
             title="Atualizar"
             aria-label="Atualizar"
             onClick={() => load()}
             disabled={refreshing}
-            style={{ opacity: refreshing ? 0.5 : 1 }}
           >
-            <span className={refreshing ? 'spin' : ''} style={{ display: 'inline-block' }}>🔄</span>
+            <IconRefresh size={20} stroke={1.5} className={refreshing ? 'spin' : ''} />
           </button>
 
-          <button className="logout-btn" title="Sair" onClick={() => signOut(auth)}>
-            🚪
+          <button
+            type="button"
+            className="icon-btn"
+            title="Sair"
+            aria-label="Sair"
+            onClick={() => signOut(auth)}
+          >
+            <IconLogout size={20} stroke={1.5} />
           </button>
         </div>
       </header>
@@ -390,15 +395,13 @@ export default function App() {
         </div>
 
         {loading ? (
-          <div style={{ textAlign: 'center', padding: '40px 0', color: 'var(--color-muted)' }}>
-            <p>Carregando finanças...</p>
+          <div className="state-msg">
+            <p>Carregando lançamentos</p>
           </div>
         ) : errorMsg ? (
-          <div style={{ padding: 16, background: 'var(--color-danger-soft)', color: 'var(--color-danger-text)', borderRadius: 16, margin: '16px 0', textAlign: 'center', border: '1px solid var(--color-danger-border)' }}>
+          <div className="error-box">
             <p>{errorMsg}</p>
-            <button onClick={load} style={{ marginTop: 8, padding: '8px 16px', background: 'var(--color-danger)', color: '#fff', border: 'none', borderRadius: 8, cursor: 'pointer' }}>
-              Tentar novamente
-            </button>
+            <button onClick={load}>Tentar novamente</button>
           </div>
         ) : activeTab === 'charts' ? (
           <ChartsPage transactions={contaTransactions} />
@@ -406,14 +409,14 @@ export default function App() {
           <>
             <div className="balance-card">
               <div className="balance-header">
-                <span>Saldo{contaFiltro !== 'tudo' ? ` · ${CONTAS.find((c) => c.id === contaFiltro)?.label}` : ''}</span>
+                <span>Saldo atual{contaFiltro !== 'tudo' ? ` · ${CONTAS.find((c) => c.id === contaFiltro)?.label}` : ''}</span>
                 <button
                   type="button"
                   className="eye-btn"
                   onClick={toggleBalance}
                   aria-label={showBalance ? 'Esconder saldo' : 'Mostrar saldo'}
                 >
-                  {showBalance ? <IconEye size={18} stroke={1.75} /> : <IconEyeOff size={18} stroke={1.75} />}
+                  {showBalance ? <IconEye size={18} stroke={1.5} /> : <IconEyeOff size={18} stroke={1.5} />}
                 </button>
               </div>
 
@@ -421,106 +424,93 @@ export default function App() {
                 {showBalance ? formatBRL(saldoAtual) : '••••••••'}
               </div>
 
-              <div className="balance-header section-header">
-                <span>Resumo do mês · <span style={{ textTransform: 'capitalize' }}>{currentMonthName}</span></span>
+              <div className="balance-header month-row">
+                <span>Resumo de {currentMonthName}</span>
                 <button
                   type="button"
                   className="eye-btn"
                   onClick={toggleMonth}
                   aria-label={showMonth ? 'Esconder valores do mês' : 'Mostrar valores do mês'}
                 >
-                  {showMonth ? <IconEye size={18} stroke={1.75} /> : <IconEyeOff size={18} stroke={1.75} />}
+                  {showMonth ? <IconEye size={18} stroke={1.5} /> : <IconEyeOff size={18} stroke={1.5} />}
                 </button>
               </div>
-              <div className="income-expense-row">
-                <div className="indicator-pill">
-                  <div className="pill-icon green">↑</div>
-                  <div className="pill-details">
-                    <span className="pill-label">Receitas do mês</span>
-                    <span className="pill-value green">
-                      {showMonth ? formatBRL(filteredReceitas) : '•••••'}
-                    </span>
-                  </div>
+              <div className="balance-stats">
+                <div className="balance-stat">
+                  <span className="balance-stat-label"><span className="dot in" />Receitas</span>
+                  <span className="balance-stat-value">
+                    {showMonth ? formatBRL(filteredReceitas) : '•••••'}
+                  </span>
                 </div>
 
-                <div className="indicator-pill">
-                  <div className="pill-icon red">↓</div>
-                  <div className="pill-details">
-                    <span className="pill-label">Despesas do mês</span>
-                    <span className="pill-value red">
-                      {showMonth ? formatBRL(filteredDespesas) : '•••••'}
-                    </span>
-                  </div>
+                <div className="balance-stat">
+                  <span className="balance-stat-label"><span className="dot out" />Despesas</span>
+                  <span className="balance-stat-value">
+                    {showMonth ? formatBRL(filteredDespesas) : '•••••'}
+                  </span>
                 </div>
               </div>
+            </div>
 
-              {/* Resumo do dia selecionado, com navegação < Dia > */}
-              <div style={{ marginTop: 16, paddingTop: 16, borderTop: '1px solid var(--color-border)' }}>
-                <div className="balance-header section-header">
-                  <span>Resumo do dia</span>
-                  <button
+            {/* Resumo do dia selecionado, com navegação < Dia > */}
+            <div className="day-card">
+              <div className="card-label-row">
+                <span className="day-stat-label">Resumo do dia</span>
+                <button
                   type="button"
-                  className="eye-btn"
+                  className="icon-btn eye-dark"
                   onClick={toggleDay}
                   aria-label={showDay ? 'Esconder valores do dia' : 'Mostrar valores do dia'}
                 >
-                  {showDay ? <IconEye size={18} stroke={1.75} /> : <IconEyeOff size={18} stroke={1.75} />}
+                  {showDay ? <IconEye size={18} stroke={1.5} /> : <IconEyeOff size={18} stroke={1.5} />}
                 </button>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 16, marginBottom: 10 }}>
-                  <button
-                    type="button"
-                    onClick={goToPreviousDay}
-                    aria-label="Dia anterior"
-                    style={{ background: 'none', border: 'none', color: 'var(--color-muted)', fontSize: 18, cursor: 'pointer', padding: 4 }}
-                  >
-                    ‹
-                  </button>
-                  <span style={{ fontWeight: 700, fontSize: 14 }}>{getDayLabel(selectedDay)}</span>
-                  <button
-                    type="button"
-                    onClick={goToNextDay}
-                    disabled={isFutureDay}
-                    aria-label="Próximo dia"
-                    style={{ background: 'none', border: 'none', color: isFutureDay ? 'var(--color-disabled)' : 'var(--color-muted)', fontSize: 18, cursor: isFutureDay ? 'default' : 'pointer', padding: 4 }}
-                  >
-                    ›
-                  </button>
-                </div>
+              </div>
+              <div className="day-nav">
+                <button
+                  type="button"
+                  className="icon-btn"
+                  onClick={goToPreviousDay}
+                  aria-label="Dia anterior"
+                >
+                  <IconChevronLeft size={18} stroke={1.5} />
+                </button>
+                <span className="day-nav-label">{getDayLabel(selectedDay)}</span>
+                <button
+                  type="button"
+                  className="icon-btn"
+                  onClick={goToNextDay}
+                  disabled={isFutureDay}
+                  aria-label="Próximo dia"
+                >
+                  <IconChevronRight size={18} stroke={1.5} />
+                </button>
+              </div>
 
-                <div className="income-expense-row" style={{ gap: 8 }}>
-                  <div className="indicator-pill" style={{ padding: '8px 10px', gap: 8 }}>
-                    <div className="pill-icon green" style={{ width: 22, height: 22, fontSize: 11 }}>↑</div>
-                    <div className="pill-details">
-                      <span className="pill-label" style={{ fontSize: 11 }}>Receita do dia</span>
-                      <span className="pill-value green" style={{ fontSize: 13 }}>
-                        {showDay ? formatBRL(receitaDoDia) : '•••••'}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="indicator-pill" style={{ padding: '8px 10px', gap: 8 }}>
-                    <div className="pill-icon red" style={{ width: 22, height: 22, fontSize: 11 }}>↓</div>
-                    <div className="pill-details">
-                      <span className="pill-label" style={{ fontSize: 11 }}>Despesa do dia</span>
-                      <span className="pill-value red" style={{ fontSize: 13 }}>
-                        {showDay ? formatBRL(despesaDoDia) : '•••••'}
-                      </span>
-                    </div>
-                  </div>
+              <div className="day-stats">
+                <div className="day-stat">
+                  <span className="day-stat-label">Receita do dia</span>
+                  <span className="day-stat-value in">
+                    {showDay ? formatBRL(receitaDoDia) : '•••••'}
+                  </span>
+                </div>
+                <div className="day-stat">
+                  <span className="day-stat-label">Despesa do dia</span>
+                  <span className="day-stat-value">
+                    {showDay ? formatBRL(despesaDoDia) : '•••••'}
+                  </span>
                 </div>
               </div>
             </div>
 
             <div className="action-buttons-group">
               <button className="action-btn btn-revenue" onClick={() => openModal('receita')}>
-                <span className="btn-icon-circle">+</span>
-                Registrar Receita
+                <IconPlus size={18} stroke={1.5} />
+                Registrar receita
               </button>
 
               <button className="action-btn btn-expense" onClick={() => openModal('despesa')}>
-                <span className="btn-icon-circle">-</span>
-                Registrar Despesa
+                <IconMinus size={18} stroke={1.5} />
+                Registrar despesa
               </button>
             </div>
 
@@ -532,79 +522,76 @@ export default function App() {
 
               {filteredTransactions.length === 0 ? (
                 <div className="empty-state">
-                  <p>Nenhum lançamento em {capitalizedMonth}{selectedYear !== new Date().getFullYear() ? ` de ${selectedYear}` : ''}.</p>
-                  <span style={{ fontSize: 12, color: 'var(--color-muted)', display: 'block', marginTop: 4 }}>
-                    {contaTransactions.length > 0 ? 'Selecione outro mês para ver lançamentos.' : 'Use os botões acima para registrar.'}
+                  <p>Nenhum lançamento em {capitalizedMonth}{selectedYear !== new Date().getFullYear() ? ` de ${selectedYear}` : ''}</p>
+                  <span>
+                    {contaTransactions.length > 0 ? 'Escolha outro mês no topo' : 'Use os botões acima para registrar'}
                   </span>
                 </div>
               ) : (
                 <div className="transactions-list">
                   {(() => {
-                    let lastDayKey: string | null = null
-                    return filteredTransactions.map((t) => {
-                      const isReceita = t.tipo === 'receita'
-                      const catMeta = getCategoryMeta(t.categoria, t.tipo, t.conta)
-                      const formattedDateStr = formatDate(t.createdAt)
-                      const isAuto = t.id?.startsWith('auto_venda_gas_')
-
-                      const itemDate = new Date(getDateMs(t.createdAt))
-                      const dayKey = itemDate.toDateString()
-                      const showSeparator = dayKey !== lastDayKey
-                      lastDayKey = dayKey
-
-                      return (
-                        <div key={t.id}>
-                          {showSeparator && (
-                            <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--color-muted)', textTransform: 'uppercase', padding: '12px 4px 6px', borderBottom: '1px solid var(--color-border)', marginBottom: 8 }}>
-                              {getDayLabel(itemDate)}
-                            </div>
-                          )}
-                          <div className="transaction-card">
-                            <div className="tx-info">
-                              <div className={`tx-icon ${isReceita ? 'revenue' : 'expense'}`}>
-                                <CategoryIcon name={catMeta.emoji} size={20} />
-                              </div>
-                              <div>
-                                <div className="tx-title" style={{ textTransform: 'capitalize' }}>
-                                  {catMeta.label}
-                                  {t.subcategoriaNome && (
-                                    <span style={{ fontWeight: 500, color: 'var(--color-muted)' }}> › {t.subcategoriaNome}</span>
-                                  )}
-                                  {contaFiltro === 'tudo' && (
-                                    <span className="conta-tag">{t.conta === 'didi_gas' ? 'Didi Gás' : 'Pessoal'}</span>
-                                  )}
-                                  {isAuto && (
-                                    <span style={{ fontSize: 10, color: 'var(--color-muted)', marginLeft: 6, fontWeight: 400 }}>
-                                      (auto)
-                                    </span>
-                                  )}
-                                </div>
-                                {t.descricao && (
-                                  <div className="tx-sub">{t.descricao}</div>
-                                )}
-                                {formattedDateStr && (
-                                  <div className="tx-sub" style={{ fontSize: 11, color: 'var(--color-muted)' }}>{formattedDateStr}</div>
-                                )}
-                              </div>
-                            </div>
-
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                              <div className={`tx-amount ${isReceita ? 'revenue' : 'expense'}`}>
-                                {isReceita ? '+ ' : '- '}{formatBRL(t.valor)}
-                              </div>
-                              <button
-                                type="button"
-                                style={{ background: 'none', border: 'none', color: 'var(--color-muted)', fontSize: 14, cursor: 'pointer', padding: 4 }}
-                                title="Excluir lançamento"
-                                onClick={() => handleDeleteTransaction(t)}
-                              >
-                                🗑️
-                              </button>
-                            </div>
-                          </div>
-                        </div>
-                      )
+                    // Agrupa os lançamentos por dia (já vêm do mais novo pro mais velho)
+                    const groups: { key: string; date: Date; items: TransactionItem[] }[] = []
+                    filteredTransactions.forEach((t) => {
+                      const date = new Date(getDateMs(t.createdAt))
+                      const key = date.toDateString()
+                      const last = groups[groups.length - 1]
+                      if (last && last.key === key) last.items.push(t)
+                      else groups.push({ key, date, items: [t] })
                     })
+
+                    return groups.map((g) => (
+                      <div key={g.key}>
+                        <div className="day-separator">{getDayLabel(g.date)}</div>
+                        <div className="day-group">
+                          {g.items.map((t) => {
+                            const isReceita = t.tipo === 'receita'
+                            const catMeta = getCategoryMeta(t.categoria, t.tipo, t.conta)
+                            const timeStr = formatTime(t.createdAt)
+                            const isAuto = t.id?.startsWith('auto_venda_gas_')
+
+                            return (
+                              <div className="transaction-card" key={t.id}>
+                                <div className="tx-info">
+                                  <div className={`tx-icon ${isReceita ? 'revenue' : 'expense'}`}>
+                                    <CategoryIcon name={catMeta.emoji} size={18} />
+                                  </div>
+                                  <div className="tx-text">
+                                    <div className="tx-title">
+                                      {catMeta.label}
+                                      {t.subcategoriaNome && <span className="tx-subcat"> › {t.subcategoriaNome}</span>}
+                                      {contaFiltro === 'tudo' && (
+                                        <span className="conta-tag">{t.conta === 'didi_gas' ? 'Didi Gás' : 'Pessoal'}</span>
+                                      )}
+                                      {isAuto && <span className="tx-auto">automático</span>}
+                                    </div>
+                                    {t.descricao && (
+                                      <div className="tx-sub">{t.descricao}</div>
+                                    )}
+                                    {timeStr && <div className="tx-time">{timeStr}</div>}
+                                  </div>
+                                </div>
+
+                                <div className="tx-right">
+                                  <div className={`tx-amount ${isReceita ? 'revenue' : 'expense'}`}>
+                                    {isReceita ? '+' : '−'} {formatBRL(t.valor)}
+                                  </div>
+                                  <button
+                                    type="button"
+                                    className="tx-delete"
+                                    title="Excluir lançamento"
+                                    aria-label="Excluir lançamento"
+                                    onClick={() => handleDeleteTransaction(t)}
+                                  >
+                                    <IconTrash size={16} stroke={1.5} />
+                                  </button>
+                                </div>
+                              </div>
+                            )
+                          })}
+                        </div>
+                      </div>
+                    ))
                   })()}
                 </div>
               )}
@@ -620,7 +607,7 @@ export default function App() {
           className={`bottom-nav-item ${activeTab === 'home' ? 'active' : ''}`}
           onClick={() => setActiveTab('home')}
         >
-          <span className="nav-icon">🏠</span>
+          <span className="nav-icon"><IconHome size={22} stroke={1.5} /></span>
           <span className="nav-label">Início</span>
         </button>
         <button
@@ -628,7 +615,7 @@ export default function App() {
           className={`bottom-nav-item ${activeTab === 'charts' ? 'active' : ''}`}
           onClick={() => setActiveTab('charts')}
         >
-          <span className="nav-icon">📊</span>
+          <span className="nav-icon"><IconChartPie size={22} stroke={1.5} /></span>
           <span className="nav-label">Gráficos</span>
         </button>
       </nav>

@@ -5,6 +5,7 @@ import { DatePickerModal } from './DatePickerModal'
 import { getCategoriesFor, CategoryItem, getDescSuggestions, recordDescUsage } from '../services/categories'
 import { CONTAS, type Conta, type ExpenseCategory } from '../types'
 import { CategoryIcon } from './CategoryIcon'
+import { IconCalendar, IconPencil, IconTag } from '@tabler/icons-react'
 
 interface Props {
   isOpen: boolean
@@ -202,7 +203,7 @@ export function TransactionModal({ isOpen, defaultType = 'despesa', defaultConta
 
             {/* Seletor de Data */}
             <div className="dark-input-row">
-              <span className="row-icon">📅</span>
+              <span className="row-icon"><IconCalendar size={18} stroke={1.5} /></span>
               <div className="date-pills-group">
                 <button
                   type="button"
@@ -233,7 +234,7 @@ export function TransactionModal({ isOpen, defaultType = 'despesa', defaultConta
             {/* Categorias — ANTES da Descrição */}
             <div className="dark-input-row category-row" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: 6 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                <span className="row-icon">🏷️</span>
+                <span className="row-icon"><IconTag size={18} stroke={1.5} /></span>
                 <span style={{ fontSize: 13, color: 'var(--color-muted)', fontWeight: 600 }}>
                   {isDespesa ? 'Categoria da Despesa' : 'Categoria da Receita'}
                 </span>
@@ -283,7 +284,7 @@ export function TransactionModal({ isOpen, defaultType = 'despesa', defaultConta
             {/* Descrição — com chips de sugestão baseados na categoria */}
             <div className="dark-input-row" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: 6 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 6, width: '100%' }}>
-                <span className="row-icon">✏️</span>
+                <span className="row-icon"><IconPencil size={18} stroke={1.5} /></span>
                 <input
                   type="text"
                   className="dark-text-input"
