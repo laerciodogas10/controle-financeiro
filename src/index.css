@@ -1659,3 +1659,12 @@ input::placeholder, textarea::placeholder {
 
 .action-buttons-group { margin-bottom: var(--space-8); }
 .conta-tag, .tx-auto { white-space: nowrap; }
+
+/* Histórico com cor: verde entrada, vermelho saída */
+.tx-icon.revenue { background: var(--color-primary-soft); color: var(--color-success-text); }
+.tx-icon.expense { background: var(--color-danger-soft); color: var(--color-danger-text); }
+.tx-amount.expense { color: var(--color-danger-text); }
+.day-stat-value.out { color: var(--color-danger-text); }
+
+/* Botões de ação numa linha só no celular */
+.action-btn { white-space: nowrap; padding: 0 var(--space-3); }

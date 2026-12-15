@@ -495,7 +495,7 @@ export default function App() {
                 </div>
                 <div className="day-stat">
                   <span className="day-stat-label">Despesa do dia</span>
-                  <span className="day-stat-value">
+                  <span className="day-stat-value out">
                     {showDay ? formatBRL(despesaDoDia) : '•••••'}
                   </span>
                 </div>
